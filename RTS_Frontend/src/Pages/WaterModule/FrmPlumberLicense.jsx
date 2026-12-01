@@ -27,7 +27,8 @@ const FrmPlumberLicense = () => {
     const source = config?.source;
     console.log({ location })
     const [mode, setMode] = useState(serviceId === 24 ? "N" : "R");
-    const [serviceName, setServiceName] = useState("Plumber License");
+    // const [serviceName, setServiceName] = useState("Plumber License");
+    const serviceName = location.state?.serviceName ?? user?.serviceName;
     const [zones, setZones] = useState([]);
     const [educationList, setEducationList] = useState([]);
     // const [documents, setDocuments] = useState([]);
@@ -402,6 +403,13 @@ const FrmPlumberLicense = () => {
             }
             if (!EMAIL_REGEX.test(values.renewalEmail.trim())) {
                 Swal.fire({ text: "Please enter valid Email Address." });
+                return;
+            }
+            if (!values.renewalAddress.trim()) {
+                Swal.fire({
+                    // icon: "warning",
+                    text: "Address can not be blank.",
+                });
                 return;
             }
 

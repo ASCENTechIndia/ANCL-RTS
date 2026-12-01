@@ -131,7 +131,22 @@ const FrmStep0 = () => {
                     errors.registrationNo = "Search and select a Birth/Death record.";
                 }
                 if (showBndManual) {
-                    if (!String(values.bndDate ?? "").trim()) errors.bndDate = `${isBirth ? "Birth date" : "Death date"} is required`;
+                    //if (!String(values.bndDate ?? "").trim()) errors.bndDate = `${isBirth ? "Birth date" : "Death date"} is required`;
+                    if (!String(values.bndDate ?? "").trim()) {
+                        errors.bndDate = `${isBirth ? "Birth date" : "Death date"} is required`;
+                    } else if (isBirth) {
+                        const selected = new Date(values.bndDate);
+                        if (!isNaN(selected.getTime())) {
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+                            const checkDate = new Date(selected);
+                            checkDate.setHours(0, 0, 0, 0);
+                            if (checkDate > today) {
+                                errors.bndDate = "Birth date cannot be greater than today's date";
+                            }
+                        }
+                    }
+
                     if (!String(values.fatherName ?? "").trim()) errors.fatherName = "Father name is required";
                     if (!String(values.motherName ?? "").trim()) errors.motherName = "Mother name is required";
                     if (!String(values.bndName ?? "").trim()) errors.bndName = `${isBirth ? "Child name" : "Name of deceased"} is required`;

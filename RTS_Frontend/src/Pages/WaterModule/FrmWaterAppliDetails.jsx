@@ -434,6 +434,26 @@ const FrmWaterAppliDetails = () => {
     return documentString;
   };
 
+    const selectedDocuments = documents.filter((doc) =>
+      selectedDocs.includes(doc.DocId)
+    );
+
+    if (selectedDocuments.length > 0) {
+      const missingUploads = selectedDocuments.filter(
+        (doc) => !doc.uploadedFile && !doc.uploaded
+      );
+
+      if (missingUploads.length > 0) {
+        const names = missingUploads.map((d) => d.DocName).join(", ");
+        Swal.fire({
+          text: `Please upload the selected document(s): ${names}`,
+          confirmButtonText: "OK",
+        });
+        setLoading(false);
+        return;
+      }
+    }
+
   const handleSubmit = async (values, { resetForm }) => {
     try {
       if (!values.zoneId?.trim()) {
