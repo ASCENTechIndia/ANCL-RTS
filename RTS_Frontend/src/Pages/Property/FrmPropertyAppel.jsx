@@ -225,7 +225,7 @@ const FrmPropertyAppel = () => {
       const res = await axios.post(
         `${BASE_URL}/api/FrmPropertyAppel/property-details`,
         { propNo, userId, ulbId },
-        { ...authHeaders, timeout: 30000 }
+        { ...authHeaders }
       );
       if (res.data?.ok && res.data?.data) return res.data.data;
       return null;
