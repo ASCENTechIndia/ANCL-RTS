@@ -826,6 +826,22 @@ const FrmTrackApplication = () => {
             });
           }
         }
+        else if (departmentId == 7 || departmentId == 24) {
+          console.log("documents: ", documents);
+          const certDoc =
+            documents.find((d) => /certificate/i.test(d.documentName || "")) ||
+            documents[0];
+
+          if (!certDoc) {
+            Swal.fire({
+              text: "Certificate not found.",
+              confirmButtonColor: '#1e3a8a',
+            });
+            return;
+          }
+
+          await downloadDocument(certDoc);
+        }
         else {
           Swal.fire({
             text: "Fetching certificate...",
@@ -1255,7 +1271,7 @@ const FrmTrackApplication = () => {
               </div>
             </div>
 
-            {documents.length > 0 && (
+            {/* {documents.length > 0 &&  (
               <div>
                 <h3 className="font-bold text-lg mb-3 text-gray-800">Uploaded Documents</h3>
                 <div className="overflow-x-auto">
@@ -1268,7 +1284,7 @@ const FrmTrackApplication = () => {
                   />
                 </div>
               </div>
-            )}
+            )} */}
           </CardContent>
         </Card>
       </motion.div>
