@@ -1251,8 +1251,8 @@ const FrmWaterRegister = () => {
     if (!values.lastNameMr?.trim())   return show("Last Name Marathi can not be blank");
     if (!values.address?.trim())      return show("Address can not be blank");
     if (!values.addressMr?.trim())    return show("Address Marathi can not be blank");
-    if (!values.usageType  || values.usageType  === "0")   return show("Select Change Usage Type");
-    if (!values.newConSize  || values.newConSize  === "0")   return show("Select New Conn. Size");
+    //if (!values.usageType  || values.usageType  === "0")   return show("Select Change Usage Type");
+    // if (!values.newConSize  || values.newConSize  === "0")   return show("Select New Conn. Size");
     if (!values.remark?.trim())       return show("Please Enter Remark");
 
     return true;
@@ -1368,6 +1368,21 @@ const FrmWaterRegister = () => {
       }
 
       Swal.close();
+      // Swal.fire({
+      //   icon: karjatOk === false ? "warning" : "success",
+      //   text: karjatOk === false
+      //     ? `Application saved but Karjat module insert failed. App No: ${applicationNo}.`
+      //     : `Application submitted successfully. Your Application No is ${applicationNo}`,
+      //   confirmButtonText: "OK",
+      //   confirmButtonColor: "#1e3a8a",
+      // }).then((r) => {
+      //   if (r.isConfirmed && karjatOk !== false) {
+      //     navigate("/app/FrmTrackApplication", {
+      //       state: { applicationNo, serviceName: pageTitle, ulbId },
+      //     });
+      //   }
+      // });
+
       Swal.fire({
         icon: karjatOk === false ? "warning" : "success",
         text: karjatOk === false
@@ -1377,11 +1392,18 @@ const FrmWaterRegister = () => {
         confirmButtonColor: "#1e3a8a",
       }).then((r) => {
         if (r.isConfirmed && karjatOk !== false) {
-          navigate("/app/FrmTrackApplication", {
-            state: { applicationNo, serviceName: pageTitle, ulbId },
+          navigate("/Step1", {
+            state: {
+              applicationNo: applicationNo,
+              serviceId: Number(values.serviceType),
+              mode: 1,              
+              ulbId,
+              serviceName: pageTitle,
+            },
           });
         }
       });
+
     } catch (err) {
       Swal.close();
       Swal.fire({
