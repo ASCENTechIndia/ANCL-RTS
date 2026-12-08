@@ -1270,6 +1270,8 @@ const FrmWaterRegister = () => {
       didOpen: () => Swal.showLoading(),
     });
 
+    debugger;
+
     try {
       const inStr = isManualEntryUlb
         ? [
@@ -1323,8 +1325,8 @@ const FrmWaterRegister = () => {
 
       const applicationNo = extractAppNo(saveData?.message);
 
-      const KARJAT_ULBS       = config.karjatModuleUlbs || [];
-      const KARJAT_SERVICEIDS = config.karjatModuleServiceIds || [];
+      const KARJAT_ULBS       = ["1890", "1150"];
+      const KARJAT_SERVICEIDS = ["19", "21", "22", "91", "196"];
       const isKarjat =
         KARJAT_ULBS.map(String).includes(String(ulbId)) &&
         KARJAT_SERVICEIDS.map(String).includes(String(values.serviceType)) &&
@@ -1335,7 +1337,8 @@ const FrmWaterRegister = () => {
         try {
           const karjatRes = await post("/insert-karjat-water-register", {
             ulbID: String(ulbId),
-            corpId: corpId || sessionStorage.getItem("CorpId") || "",
+            // corpId: corpId || sessionStorage.getItem("CorpId") || "",
+            corpId: String(ulbId),
             serviceId: String(values.serviceType),
             appNo: applicationNo,
             userId,
@@ -1361,6 +1364,7 @@ const FrmWaterRegister = () => {
             remarkMar: values.remarkMar?.trim() || "",
             reasonMar: values.reasonMar?.trim() || "",
           });
+          console.log("karjatRes: ", karjatRes);
           karjatOk = karjatRes?.data?.data?.success === true;
         } catch (e) {
           karjatOk = false;
