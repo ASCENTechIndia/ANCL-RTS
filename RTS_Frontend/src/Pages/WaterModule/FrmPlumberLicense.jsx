@@ -192,6 +192,7 @@ const FrmPlumberLicense = () => {
     
 
     const handleSubmit = async (values, { resetForm }) => {
+        debugger;
         if (!values.zoneId) {
             Swal.fire({
                 // icon: "warning",
@@ -626,44 +627,161 @@ const FrmPlumberLicense = () => {
                         throw new Error(moduleResult?.message || moduleResponse?.data?.message || "Standard module insertion failed.");
                     }
                 }
+            }
 
-                if (["1890", "1150"].includes(String(ulbId)) && String(serviceId) === "25") {
-                    const Requeststr = [
-                        corpId,
-                        serviceId,
-                        appNo,
-                        userId,
-                        values.renewalFirstName,
-                        values.renewalFirstNameMar,
-                        values.renewalMiddleName,
-                        values.renewalMiddleNameMar,
-                        values.renewalLastName,
-                        values.renewalLastNameMar,
-                        values.renewalMobile,
-                        0,
-                        values.renewalEmail,
-                        values.renewalAddress,
-                        values.renewalAddressMar,
-                        ".",
-                        ".",
-                        values.zoneId,
-                        "",
-                        "",
-                        "",
-                        "",
-                        "",
-                        "",
-                        appNo,
-                        "",
-                        "",
-                        "",
-                        "",
-                        ulbId,
-                        source,
-                        "N",
-                    ].map(str).join("~");
+            // if (["1890", "1150"].includes(String(ulbId)) && (String(serviceId) === "24" || String(serviceId) === "25")) {
+            //     const Requeststr = [
+            //         corpId,
+            //         serviceId,
+            //         appNo,
+            //         userId,
+            //         values.renewalFirstName,
+            //         values.renewalFirstNameMar,
+            //         values.renewalMiddleName,
+            //         values.renewalMiddleNameMar,
+            //         values.renewalLastName,
+            //         values.renewalLastNameMar,
+            //         values.renewalMobile,
+            //         0,
+            //         values.renewalEmail,
+            //         values.renewalAddress,
+            //         values.renewalAddressMar,
+            //         ".",
+            //         ".",
+            //         values.zoneId,
+            //         "",
+            //         "",
+            //         "",
+            //         "",
+            //         "",
+            //         "",
+            //         appNo,
+            //         "",
+            //         "",
+            //         "",
+            //         "",
+            //         ulbId,
+            //         source,
+            //         "N",
+            //     ].map(str).join("~");
 
-                    const requestdtlsstr = [
+            //     const requestdtlsstr = [
+            //         serviceId,
+            //         ulbId,
+            //         mode == "R" ? values.renewalLicenseNo : 0,
+            //         formatOracleDate(values.renewalDate),
+            //         formatOracleDate(values.fromDate),
+            //         formatOracleDate(values.toDate),
+            //         userId,
+            //         values.renewalFirstName,
+            //         values.renewalMiddleName,
+            //         values.renewalLastName,
+            //         values.renewalMobile,
+            //         values.renewalEmail,
+            //         values.renewalAddress,
+            //         "",
+            //         values.renewalSecondMobile || 0,
+            //         values.renewalEducation,
+            //         values.renewalOldLicenseDate ? formatOracleDate(values.renewalOldLicenseDate) : "",
+            //     ].map(str).join("~");
+
+            //     console.log("Karjat Module Request:", {
+            //         Requeststr,
+            //         RequeststrCount: Requeststr.split("~").length,
+            //         requestdtlsstr,
+            //         requestdtlsstrCount: requestdtlsstr.split("~").length,
+            //     });
+
+            //     const karjatResponse = await axios.post(
+            //         `${baseUrl}/api/FrmWaterAppliEntry/submit-karjat-water-application`,
+            //         {
+            //             userId: String(userId),
+            //             appliFlag: "AppliEntry",
+            //             appliData: Requeststr,
+            //             appliDtlsData: requestdtlsstr,
+            //         },
+            //         axiosConfig
+            //     );
+
+            //     const karjatResult = karjatResponse?.data?.data || {};
+
+            //     console.log("karjatResult: ", karjatResult);
+
+            //     if (karjatResponse?.data?.ok === false || karjatResult?.success === false || (karjatResult?.errorCode != null && Number(karjatResult.errorCode) !== 9999)) {
+            //         throw new Error(karjatResult?.message || karjatResponse?.data?.message || "Karjat module insertion failed.");
+            //     }
+            // }
+
+            if (["1890", "1150"].includes(String(ulbId)) && (String(serviceId) === "24" || String(serviceId) === "25")) {
+                const isNew = mode === "N";
+
+                const fName = isNew ? values.firstName : values.renewalFirstName;
+                const fNameMar = isNew ? values.firstName : (values.renewalFirstNameMar || values.renewalFirstName);
+                const mName = isNew ? values.middleName : values.renewalMiddleName;
+                const mNameMar = isNew ? values.middleName : (values.renewalMiddleNameMar || values.renewalMiddleName);
+                const lName = isNew ? values.lastName : values.renewalLastName;
+                const lNameMar = isNew ? values.lastName : (values.renewalLastNameMar || values.renewalLastName);
+                const mobile = isNew ? values.mobileNo : values.renewalMobile;
+                const aadhaar = isNew ? values.aadhaar : values.renewalAadhaar;
+                const email = isNew ? values.email : values.renewalEmail;
+                const address = isNew ? values.address : values.renewalAddress;
+                const addressMar = isNew ? values.address : (values.renewalAddressMar || values.renewalAddress);
+
+                const Requeststr = [
+                    corpId,
+                    serviceId,
+                    appNo,
+                    userId,
+                    fName,
+                    fNameMar,
+                    mName,
+                    mNameMar,
+                    lName,
+                    lNameMar,
+                    mobile,
+                    aadhaar || 0,
+                    email,
+                    address,
+                    addressMar,
+                    ".",
+                    ".",
+                    values.zoneId,
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    appNo,
+                    "",
+                    "",
+                    "",
+                    "",
+                    ulbId,
+                    source,
+                    "N",
+                ].map(str).join("~");
+
+                const requestdtlsstr = isNew
+                    ? [
+                        serviceId,                              // v_arraydtls(1)
+                        values.firstName,                       // v_arraydtls(2) - applifname
+                        values.middleName,                      // v_arraydtls(3) - applimname
+                        values.lastName,                        // v_arraydtls(4) - applilname
+                        values.mobileNo,                        // v_arraydtls(5) - mobno (NUMBER)
+                        values.email,                           // v_arraydtls(6) - email
+                        values.address,                         // v_arraydtls(7) - address
+                        values.panNo.toUpperCase(),             // v_arraydtls(8) - panno
+                        values.education,                       // v_arraydtls(9) - education
+                        values.technicalQualification,          // v_arraydtls(10) - techquali
+                        values.businessName,                    // v_arraydtls(11) - businessname
+                        values.tradeLicenceNo || 0,             // v_arraydtls(12) - licenseno
+                        userId,                                 // v_arraydtls(13) - insby
+                        ulbId,                                  // v_arraydtls(14) - ulbid (NUMBER)
+                        "",                                     // v_arraydtls(15) - dob (nullable)
+                        0,                                      // v_arraydtls(16) - secondmobno
+                    ].map(str).join("~")
+                    : [
                         serviceId,
                         ulbId,
                         values.renewalLicenseNo,
@@ -683,29 +801,21 @@ const FrmPlumberLicense = () => {
                         values.renewalOldLicenseDate ? formatOracleDate(values.renewalOldLicenseDate) : "",
                     ].map(str).join("~");
 
-                    console.log("Karjat Module Request:", {
-                        Requeststr,
-                        RequeststrCount: Requeststr.split("~").length,
-                        requestdtlsstr,
-                        requestdtlsstrCount: requestdtlsstr.split("~").length,
-                    });
+                const karjatResponse = await axios.post(
+                    `${baseUrl}/api/FrmWaterAppliEntry/submit-karjat-water-application`,
+                    {
+                        userId: String(userId),
+                        appliFlag: "AppliEntry",
+                        appliData: Requeststr,
+                        appliDtlsData: requestdtlsstr,
+                    },
+                    axiosConfig
+                );
 
-                    const karjatResponse = await axios.post(
-                        `${baseUrl}/api/FrmWaterAppliEntry/submit-karjat-water-application`,
-                        {
-                            userId: String(userId),
-                            appliFlag: "AppliEntry",
-                            appliData: Requeststr,
-                            appliDtlsData: requestdtlsstr,
-                        },
-                        axiosConfig
-                    );
+                const karjatResult = karjatResponse?.data?.data || {};
 
-                    const karjatResult = karjatResponse?.data?.data || {};
-
-                    if (karjatResponse?.data?.ok === false || karjatResult?.success === false || (karjatResult?.errorCode != null && Number(karjatResult.errorCode) !== 9999)) {
-                        throw new Error(karjatResult?.message || karjatResponse?.data?.message || "Karjat module insertion failed.");
-                    }
+                if (karjatResponse?.data?.ok === false || karjatResult?.success === false || (karjatResult?.errorCode != null && Number(karjatResult.errorCode) !== 9999)) {
+                    throw new Error(karjatResult?.message || karjatResponse?.data?.message || "Karjat module insertion failed.");
                 }
             }
 
