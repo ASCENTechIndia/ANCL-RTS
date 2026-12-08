@@ -43,9 +43,21 @@ async function getUsageSubTypesService(usageTypeId) {
   return rows.map(mapUsageSubType);
 }
 
+// async function getServiceUrlService(ulbId) {
+//   if (!ulbId) throw new AppError("ULB ID is required", 400);
+//   const url = await repo.fetchServiceUrl(ulbId);
+//   return { clientUrl: url };
+// }
+
+const urlCache = new Map();
+
 async function getServiceUrlService(ulbId) {
   if (!ulbId) throw new AppError("ULB ID is required", 400);
+  const key = String(ulbId);
+  if (urlCache.has(key)) return { clientUrl: urlCache.get(key) };
+
   const url = await repo.fetchServiceUrl(ulbId);
+  if (url && url !== "444") urlCache.set(key, url);
   return { clientUrl: url };
 }
 

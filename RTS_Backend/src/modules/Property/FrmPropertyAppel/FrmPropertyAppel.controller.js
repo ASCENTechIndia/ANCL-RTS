@@ -111,7 +111,14 @@ const getPropertyDetails = asyncHandler(async (req, res) => {
         if (errorData.Response) {
           const decrypted = decryptString(errorData.Response, ENCRYPTION_KEY);
           console.log("Decrypted Error Response:", decrypted);
-          return fail(res, `External API Error: ${decrypted}`);
+          // return fail(res, `External API Error: ${decrypted}`);
+          const parsedDecrypted = JSON.parse(decrypted);
+          const apiDetail =
+            parsedDecrypted?.errors?.[0]?.detail ||
+            parsedDecrypted?.errors?.[0]?.title ||
+            decrypted;
+
+          return fail(res, apiDetail);
         }
       } catch (e) {}
       return fail(res, `External API error: ${response.status} - ${responseText}`);
