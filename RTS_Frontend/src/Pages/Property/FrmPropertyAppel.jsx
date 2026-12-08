@@ -621,7 +621,7 @@ const FrmPropertyAppel = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
                   <div className="sm:w-40 shrink-0 flex justify-between items-center">
                     <Label required text="अर्जदाराचे नाव" />
                     <span>:</span>
@@ -647,6 +647,36 @@ const FrmPropertyAppel = () => {
                     placeholder="आडनाव"
                     className="w-full h-9"
                   />
+                </div> */}
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                    <Label required text="अर्जदाराचे नाव" />
+                    <span>:</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                    <Input
+                      name="firstName"
+                      value={values.firstName}
+                      onChange={handleChange}
+                      placeholder="प्रथम नाव"
+                      className="w-full h-9"
+                    />
+                    <Input
+                      name="middleName"
+                      value={values.middleName}
+                      onChange={handleChange}
+                      placeholder="वडिलांचे / पतीचे नाव"
+                      className="w-full h-9"
+                    />
+                    <Input
+                      name="lastName"
+                      value={values.lastName}
+                      onChange={handleChange}
+                      placeholder="आडनाव"
+                      className="w-full h-9"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -816,7 +846,7 @@ const FrmPropertyAppel = () => {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
                   <div className="flex justify-start items-center gap-2">
                     <Label required text="Owner Name (English)" />
                     <span>:</span>
@@ -842,9 +872,39 @@ const FrmPropertyAppel = () => {
                     placeholder="Last Name"
                     className="w-full h-9"
                   />
+                </div> */}
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                    <Label required text="Owner Name (English)" />
+                    <span>:</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                    <Input
+                      name="txtEngfirstName"
+                      value={values.txtEngfirstName}
+                      onChange={handleChange}
+                      placeholder="First Name"
+                      className="w-full h-9"
+                    />
+                    <Input
+                      name="txtEngMidName"
+                      value={values.txtEngMidName}
+                      onChange={handleChange}
+                      placeholder="Middle Name"
+                      className="w-full h-9"
+                    />
+                    <Input
+                      name="txtEnglastname"
+                      value={values.txtEnglastname}
+                      onChange={handleChange}
+                      placeholder="Last Name"
+                      className="w-full h-9"
+                    />
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
                   <div className="flex justify-start items-center gap-2">
                     <Label required text="मालकाचे नाव (मराठी)" />
                     <span>:</span>
@@ -870,6 +930,36 @@ const FrmPropertyAppel = () => {
                     placeholder="आडनाव"
                     className="w-full h-9"
                   />
+                </div> */}
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                    <Label required text="मालकाचे नाव (मराठी)" />
+                    <span>:</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                    <Input
+                      name="txtMarFirstName"
+                      value={values.txtMarFirstName}
+                      onChange={handleChange}
+                      placeholder="प्रथम नाव"
+                      className="w-full h-9"
+                    />
+                    <Input
+                      name="txtMarMiddleName"
+                      value={values.txtMarMiddleName}
+                      onChange={handleChange}
+                      placeholder="वडिलांचे / पतीचे नाव"
+                      className="w-full h-9"
+                    />
+                    <Input
+                      name="txtMarLastName"
+                      value={values.txtMarLastName}
+                      onChange={handleChange}
+                      placeholder="आडनाव"
+                      className="w-full h-9"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
