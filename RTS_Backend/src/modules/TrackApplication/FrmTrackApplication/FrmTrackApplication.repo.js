@@ -460,51 +460,133 @@ const getApplicationPaymentDetailsRepo = async (applino, isDocVerifyService) => 
 // ============================================================
 // GET APPLICATION STEPS / TRACKING DETAILS
 // ============================================================
+// const getApplicationStepsRepo = async (ulbId, applino, serviceId) => {
+//   // ----------------------------------------------------------
+//   // 1. Application Steps
+//   // ----------------------------------------------------------
+//   const stepsQuery = `
+//     SELECT
+//       det.num_applitrack_ulbid AS ULBID,
+//       det.var_applitrack_applno AS APPNO,
+//       mas.num_applstage_id AS stageid,
+//       mas.var_applstage_name AS step,
+//       det.var_applitrack_remark AS description,
+//       det.dat_applitrack_insdt AS datetime,
+//       NVL(det.var_applitrack_status, 'Pending') AS status
+//     FROM aorts_applstage_mas mas
+//     LEFT JOIN aorts_applitracking_det det
+//       ON mas.num_applstage_id = det.num_applitrack_stageid
+//      AND det.var_applitrack_applno = :applino
+//      AND det.num_applitrack_ulbid = :ulbId
+//     ORDER BY mas.num_applstage_id
+//   `;
+
+//   const stepsResult = await executeQueryTMC(stepsQuery, {
+//     ulbId,
+//     applino,
+//   });
+
+//   // ----------------------------------------------------------
+//   // 2. Get Department ID
+//   // ----------------------------------------------------------
+//   const departmentQuery = `
+//         SELECT
+//           num_service_deptid AS departmentId
+//         FROM aorts_service_def
+//         WHERE num_service_serviceid = :serviceId
+//   `;
+
+//   const departmentResult = await executeQueryTMC(departmentQuery, {
+//     serviceId,
+//   });
+
+//   console.log("stepsResult", stepsResult);
+
+//   return {
+//     steps: stepsResult.rows || [],
+//     departmentId: departmentResult.rows && departmentResult.rows.length > 0 ? departmentResult.rows[0].DEPARTMENTID : null,
+//   };
+// };
+
 const getApplicationStepsRepo = async (ulbId, applino, serviceId) => {
-  // ----------------------------------------------------------
-  // 1. Application Steps
-  // ----------------------------------------------------------
-  const stepsQuery = `
-    SELECT
-      det.num_applitrack_ulbid AS ULBID,
-      det.var_applitrack_applno AS APPNO,
-      mas.num_applstage_id AS stageid,
-      mas.var_applstage_name AS step,
-      det.var_applitrack_remark AS description,
-      det.dat_applitrack_insdt AS datetime,
-      NVL(det.var_applitrack_status, 'Pending') AS status
-    FROM aorts_applstage_mas mas
-    LEFT JOIN aorts_applitracking_det det
-      ON mas.num_applstage_id = det.num_applitrack_stageid
-     AND det.var_applitrack_applno = :applino
-     AND det.num_applitrack_ulbid = :ulbId
-    ORDER BY mas.num_applstage_id
-  `;
+  let stepsQuery;
+
+  if (serviceId == 2 || serviceId == 3) {
+    stepsQuery = `
+      SELECT
+        NVL(det.num_applitrack_ulbid, :ulbId) AS ULBID,
+        NVL(det.var_applitrack_applno, :applino) AS APPNO,
+        mas.num_applstage_id AS stageid,
+        mas.var_applstage_name AS step,
+        det.var_applitrack_remark AS description,
+        CASE
+          WHEN mas.num_applstage_id IN (3, 4)
+            AND det.var_applitrack_status IS NULL
+            AND pay.var_applitrack_status = 'Done'
+          THEN pay.dat_applitrack_insdt
+          ELSE det.dat_applitrack_insdt
+        END AS datetime,
+        CASE
+          WHEN mas.num_applstage_id IN (3, 4)
+            AND det.var_applitrack_status IS NULL
+            AND pay.var_applitrack_status = 'Done'
+          THEN 'Done'
+          ELSE NVL(det.var_applitrack_status, 'Pending')
+        END AS status
+      FROM aorts_applstage_mas mas
+      LEFT JOIN aorts_applitracking_det det
+        ON mas.num_applstage_id = det.num_applitrack_stageid
+       AND det.var_applitrack_applno = :applino
+       AND det.num_applitrack_ulbid = :ulbId
+      LEFT JOIN aorts_applitracking_det pay
+        ON pay.num_applitrack_stageid = 2
+       AND pay.var_applitrack_applno = :applino
+       AND pay.num_applitrack_ulbid = :ulbId
+      ORDER BY mas.num_applstage_id
+    `;
+  } else {
+    stepsQuery = `
+      SELECT
+        det.num_applitrack_ulbid AS ULBID,
+        det.var_applitrack_applno AS APPNO,
+        mas.num_applstage_id AS stageid,
+        mas.var_applstage_name AS step,
+        det.var_applitrack_remark AS description,
+        det.dat_applitrack_insdt AS datetime,
+        NVL(det.var_applitrack_status, 'Pending') AS status
+      FROM aorts_applstage_mas mas
+      LEFT JOIN aorts_applitracking_det det
+        ON mas.num_applstage_id = det.num_applitrack_stageid
+       AND det.var_applitrack_applno = :applino
+       AND det.num_applitrack_ulbid = :ulbId
+      ORDER BY mas.num_applstage_id
+    `;
+  }
 
   const stepsResult = await executeQueryTMC(stepsQuery, {
     ulbId,
     applino,
   });
 
-  // ----------------------------------------------------------
-  // 2. Get Department ID
-  // ----------------------------------------------------------
+  console.log("stepsResult: ", stepsResult);
+
   const departmentQuery = `
-        SELECT
-          num_service_deptid AS departmentId
-        FROM aorts_service_def
-        WHERE num_service_serviceid = :serviceId
+    SELECT
+      num_service_deptid AS departmentId
+    FROM aorts_service_def
+    WHERE num_service_serviceid = :serviceId
   `;
 
   const departmentResult = await executeQueryTMC(departmentQuery, {
     serviceId,
   });
 
-  console.log("stepsResult", stepsResult);
-
   return {
     steps: stepsResult.rows || [],
-    departmentId: departmentResult.rows && departmentResult.rows.length > 0 ? departmentResult.rows[0].DEPARTMENTID : null,
+    departmentId:
+      departmentResult.rows && departmentResult.rows.length > 0
+        ? departmentResult.rows[0].DEPARTMENTID
+        : null,
   };
 };
 
