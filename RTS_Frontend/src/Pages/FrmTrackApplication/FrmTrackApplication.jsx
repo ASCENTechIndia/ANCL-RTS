@@ -826,7 +826,7 @@ const FrmTrackApplication = () => {
             });
           }
         }
-        else if (departmentId == 7 || departmentId == 24) {
+        else if (departmentId == 7) {
           console.log("documents: ", documents);
           const certDoc =
             documents.find((d) => /certificate/i.test(d.documentName || "")) ||
