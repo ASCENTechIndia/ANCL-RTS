@@ -1161,6 +1161,7 @@ const FrmMarketEntry = () => {
   };
 
   const submitApplication = async (values, { setSubmitting, resetForm, setFieldValue }) => {
+    debugger;
     try {
       if (!values.shopNameEnglish?.trim()) {
         Swal.fire({ text: "Please Enter Shop Name English" });
@@ -1501,7 +1502,8 @@ const FrmMarketEntry = () => {
         });
         return;
       }
-      const appNo = responseData?.appliNo || responseData?.appNo || "";
+      // const appNo = responseData?.appliNo || responseData?.appNo || "";
+      const appNo = backendMessage?.split("Application No:")?.[1]?.trim() || responseData?.appliNo || responseData?.appNo || "";
 
       const isSuccess =
         response.data?.ok === true &&
@@ -3062,7 +3064,7 @@ const FrmMarketEntry = () => {
 
                     {/* Director Grid */}
                     <div className="w-full overflow-x-auto">
-                      <Table className="w-full table-fixed border">
+                      <Table className="min-w-max w-full border">
                         <TableHeader>
                           <TableRow>
                             <TableHead className="w-[90px] whitespace-nowrap bg-[#184aa6] text-white">
@@ -3111,7 +3113,7 @@ const FrmMarketEntry = () => {
                           {directorRows.length > 0 ? (
                             directorRows.map((item) => (
                               <TableRow key={item.id}>
-                                <TableCell className="break-words">
+                                <TableCell className="whitespace-nowrap">
                                   {item.aadharNo}
                                 </TableCell>
 

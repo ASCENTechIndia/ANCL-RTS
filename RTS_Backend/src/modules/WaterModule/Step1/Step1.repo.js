@@ -178,14 +178,12 @@ async function insertFireDoc(params) {
     const query = `
       INSERT INTO fire.aofr_appdoc_det (
         num_appdoc_id,
-        var_appdoc_appid,
+        num_appdoc_applid,
         var_appdoc_doctype,
         num_appdoc_documentid,
         blob_appdoc_documentimg,
-        var_appdoc_userid,
-        dat_appdoc_insdate,
-        var_appdoc_remark,
-        var_appdoc_remark2,
+        var_appdoc_insby,
+        dat_appdoc_insdat,
         num_appdoc_ulbid
       ) VALUES (
         fire.seq_doc.nextval,
@@ -195,8 +193,6 @@ async function insertFireDoc(params) {
         :docBuffer,
         :userId,
         sysdate,
-        NULL,
-        NULL,
         :ulbId
       )
     `;
@@ -211,7 +207,9 @@ async function insertFireDoc(params) {
     };
 
     console.log("[insertFireDoc] appId:", appId, "size:", binds.docBuffer.maxSize);
+    console.log("binds: ", binds);
     const result = await connection.execute(query, binds, { autoCommit: true });
+    console.log("result: ", result);
     return { success: true, rowsAffected: result.rowsAffected };
   } catch (error) {
     console.error("[insertFireDoc] Error:", error);
@@ -266,6 +264,8 @@ async function callApplicationIns(params) {
   };
 
   const result = await executeProcedureTMC({ sql, binds });
+
+  console.log(" result: ", result);
 
   if (!result.success) {
     return { success: false, error: result.error };

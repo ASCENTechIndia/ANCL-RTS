@@ -1191,7 +1191,7 @@ const getMenuDetailsRepo = async ({ serviceId, appNo, authMode }) => {
       // 3. HO DOCUMENTS
       // Legacy code adds Clerk documents only for HO mode
       // ---------------------------------------------------------
-      if (String(authMode) === "HO" || String(authMode) === "CK") {
+      if (String(authMode) === "HOD" || String(authMode) === "CK") {
         documentQuery += `
           UNION ALL
 
@@ -1207,11 +1207,15 @@ const getMenuDetailsRepo = async ({ serviceId, appNo, authMode }) => {
           WHERE var_appverifdoc_applino = :appNo
         `;
       }
+      console.log("authMode: ", authMode);
+      console.log("documentQuery: ", documentQuery);
 
       const documentResult = await connection.execute(documentQuery, documentBinds, {
         outFormat: oracledb.OUT_FORMAT_OBJECT,
         autoCommit: false,
       });
+
+      console.log("documentResult: ", documentResult);
 
       const documentRows = documentResult.rows || [];
 

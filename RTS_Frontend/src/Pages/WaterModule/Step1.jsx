@@ -367,6 +367,7 @@ const Step1 = () => {
                                             name="noOfCopies"
                                             type="number"
                                             min="1"
+                                            max="99"
                                             value={values.noOfCopies}
                                             onChange={(e) =>
                                                 setFieldValue("noOfCopies", e.target.value)
