@@ -546,6 +546,53 @@ async function searchBNDRecordsService(payload) {
   };
 }
 
+async function previewCertificateService(payload) {
+  const { serviceId, propNo, ulbId } = payload;
+
+  if (!serviceId) {
+    throw new AppError("Service ID is required.", 400);
+  }
+
+  if (!propNo || String(propNo).trim() === "") {
+    throw new AppError("Property No. Not Found", 400);
+  }
+
+  if (!ulbId) {
+    throw new AppError("ULB ID is required.", 400);
+  }
+
+  const result =
+    String(serviceId) === "2"
+      ? await repo.getPreviewAssessmentCertData(propNo)
+      : String(serviceId) === "3"
+      ? await repo.getPreviewNoDueCertData(propNo)
+      : null;
+
+  if (!result) {
+    throw new AppError("Preview is only supported for Service ID 2 and 3", 400);
+  }
+
+  if (result?.success === false) {
+    throw new AppError(result.error || "Failed to fetch certificate preview data", 500);
+  }
+
+  const rows = Array.isArray(result) ? result : result?.rows || result?.data || [];
+
+  if (!rows || rows.length === 0) {
+    return {
+      status: "FAILED",
+      data: [],
+      message: "No Record Found For Print",
+    };
+  }
+
+  return {
+    status: "SUCCESS",
+    data: rows,
+    message: "Certificate preview data fetched successfully",
+  };
+}
+
 module.exports = {
   getWardListService,
   getUsageTypeListService,
@@ -558,5 +605,6 @@ module.exports = {
   insertKarjatModuleService,
   getCorporationCodeService,
   getAMCNoDuesDetailsService,
-  searchBNDRecordsService
+  searchBNDRecordsService,
+  previewCertificateService
 };

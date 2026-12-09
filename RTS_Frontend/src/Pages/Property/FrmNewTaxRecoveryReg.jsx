@@ -123,6 +123,9 @@ const FrmNewTaxRecoveryReg = () => {
   const [selectedBndRegNo, setSelectedBndRegNo] = useState("");
   const [mode, setMode] = useState(1);
 
+  const isPropCertService = ["2", "3"].includes(String(serviceId));
+  const [showAppForm, setShowAppForm] = useState(!isPropCertService);
+
   const isBndService = ["14", "15"].includes(String(serviceId));
   const isNocService = String(serviceId) === "12";
   const isWaterService = String(serviceId) === "16";
@@ -283,6 +286,9 @@ const FrmNewTaxRecoveryReg = () => {
 
         setPropDetails(p);
         setPropertyFound(true);
+        if (isPropCertService) {
+          setShowAppForm(false);
+        }
         
         setFieldValue("wardId", p.wardname || "");
         setFieldValue("usageId", p.usagetype_name || "");
@@ -309,6 +315,56 @@ const FrmNewTaxRecoveryReg = () => {
       });
     } finally {
       setIsSearchingProp(false);
+    }
+  };
+
+  const handlePreview = async (values) => {
+    if (!values.propertyNo || !propertyFound) {
+      Swal.fire({
+        text: "Property No. Not Found",
+        confirmButtonColor: "#1e3a8a",
+      });
+      return;
+    }
+
+    Swal.fire({
+      title: "Generating Preview...",
+      text: "Please wait while your certificate preview is being prepared.",
+      allowOutsideClick: false,
+      showConfirmButton: false,
+      didOpen: () => Swal.showLoading(),
+    });
+
+    try {
+      const resp = await axios.post(
+        `${BASE_URL}/api/FrmNewTaxRecoveryReg/preview-certificate`,
+        {
+          serviceId: String(serviceId),
+          propNo: values.propertyNo.trim(),
+          ulbId: Number(ulbId),
+        },
+        { headers: authHeader }
+      );
+
+      Swal.close();
+
+      if (resp.data?.success && resp.data?.pdfUrl) {
+        window.open(resp.data.pdfUrl, "_blank", "noopener,noreferrer");
+      } else {
+        Swal.fire({
+          text: resp.data?.message || "No Record Found For Print",
+          confirmButtonColor: "#1e3a8a",
+        });
+      }
+    } catch (err) {
+      Swal.close();
+      Swal.fire({
+        text:
+          err?.response?.data?.message ||
+          err?.response?.data?.error ||
+          "Error generating certificate preview",
+        confirmButtonColor: "#1e3a8a",
+      });
     }
   };
 
@@ -366,9 +422,11 @@ const FrmNewTaxRecoveryReg = () => {
     if (!values.firstName) return Swal.fire({ text: "First Name can not be blank", confirmButtonColor: "#1e3a8a" });
     if (!values.middleName) return Swal.fire({ text: "Middle Name can not be blank", confirmButtonColor: "#1e3a8a" });
     if (!values.lastName) return Swal.fire({ text: "Last Name can not be blank", confirmButtonColor: "#1e3a8a" });
-    if (!values.firstNameM) return Swal.fire({ text: "First Name in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
-    if (!values.middleNameM) return Swal.fire({ text: "Middle Name in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
-    if (!values.lastNameM) return Swal.fire({ text: "Last Name in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
+    if (!isPropCertService) {
+      if (!values.firstNameM) return Swal.fire({ text: "First Name in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
+      if (!values.middleNameM) return Swal.fire({ text: "Middle Name in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
+      if (!values.lastNameM) return Swal.fire({ text: "Last Name in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
+    }
     if (values.mobileNo && values.mobileNo.length !== 10) return Swal.fire({ text: "Invalid Mobile No.", confirmButtonColor: "#1e3a8a" });
     if (!values.email) return Swal.fire({ text: "Email can not be blank", confirmButtonColor: "#1e3a8a" });
     const emailValidationResult = emailValidationAlt.safeParse(values.email);
@@ -379,9 +437,11 @@ const FrmNewTaxRecoveryReg = () => {
       });
     }
     if (!values.address) return Swal.fire({ text: "Address can not be blank", confirmButtonColor: "#1e3a8a" });
-    if (!values.addressM) return Swal.fire({ text: "Address in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
-    if (!values.purpose) return Swal.fire({ text: "Purpose can not be blank", confirmButtonColor: "#1e3a8a" });
-    if (!values.purposeM) return Swal.fire({ text: "Purpose in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
+    if (!isPropCertService) {
+      if (!values.addressM) return Swal.fire({ text: "Address in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
+      if (!values.purpose) return Swal.fire({ text: "Purpose can not be blank", confirmButtonColor: "#1e3a8a" });
+      if (!values.purposeM) return Swal.fire({ text: "Purpose in Marathi can not be blank", confirmButtonColor: "#1e3a8a" });
+    }
     if (isWaterService && !values.wtSewerageType) return Swal.fire({ text: "Select Water sewarage type from the list", confirmButtonColor: "#1e3a8a" });
     if (isNocService && !values.nocPurposeId) return Swal.fire({ text: "Select NOC Purpose", confirmButtonColor: "#1e3a8a" });
     if (isBndService && !selectedBndUniqueNo) return Swal.fire({ text: "Select Atleast one Record", confirmButtonColor: "#1e3a8a" });
@@ -406,18 +466,18 @@ const FrmNewTaxRecoveryReg = () => {
         serviceId: Number(serviceId),
         userId: String(userId),
         firstName: values.firstName,
-        firstNameM: values.firstNameM,
+        firstNameM: isPropCertService ? values.firstName : values.firstNameM,
         middleName: values.middleName,
-        middleNameM: values.middleNameM,
+        middleNameM: isPropCertService ? values.middleName : values.middleNameM,
         lastName: values.lastName,
-        lastNameM: values.lastNameM,
+        lastNameM: isPropCertService ? values.lastName : values.lastNameM,
         mobileNo: values.mobileNo,
-        aadharNo: values.aadharNo,
+        aadharNo:isPropCertService ? "" : values.aadharNo,
         email: emailValidationResult.data,
         address: values.address,
-        addressM: values.addressM,
-        purpose: values.purpose,
-        purposeM: values.purposeM,
+        addressM: isPropCertService ? values.address : values.addressM,
+        purpose: isPropCertService ? "." : values.purpose,
+        purposeM: isPropCertService ? "." : values.purposeM,
         zoneId: values.zoneId ? Number(values.zoneId) : null,
         wardNo: values.wardNo ? Number(values.wardNo) : null,
         propertyNo: values.propertyNo || null,
@@ -652,366 +712,400 @@ const FrmNewTaxRecoveryReg = () => {
                         >
                           {isSearchingProp ? "Searching..." : "Search"}
                         </Button>
+                        {isPropCertService && propertyFound && (
+                          <>
+                            <Button
+                              type="button"
+                              className="bg-sky-700 hover:bg-sky-800 text-white"
+                              onClick={() => handlePreview(values)}
+                            >
+                              Preview
+                            </Button>
+
+                            {!showAppForm && (
+                              <Button
+                                type="button"
+                                className="bg-emerald-700 hover:bg-emerald-800 text-white"
+                                onClick={() => setShowAppForm(true)}
+                              >
+                                {`Apply For ${serviceName || (String(serviceId) === "3" ? "No Dues Certificate" : "Assessment Certificate")}`}
+                              </Button>
+                            )}
+                          </>
+                        )}
                       </div>
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-y border-gray-300 py-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label text="Ward" />
-                        <span>:</span>
-                      </div>
-                      <div className="w-full min-h-9 flex items-center px-2">
-                        {propDetails?.wardname || ""}
-                      </div>
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label text="Usage Type" />
-                        <span>:</span>
-                      </div>
-                      <div className="w-full min-h-9 flex items-center px-2">
-                        {propDetails?.usagetype_name || ""}
-                      </div>
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label text="Construction Type" />
-                        <span>:</span>
-                      </div>
-                      <div className="w-full min-h-9 flex items-center px-2">
-                        {propDetails?.consttype_name || ""}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label text="Prop Area" />
-                        <span>:</span>
-                      </div>
-                      <div className="w-full min-h-9 flex items-center px-2">
-                        {propDetails?.prop_area || ""}
-                      </div>
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label text="Prop Owner Name" />
-                        <span>:</span>
-                      </div>
-                      <div className="w-full min-h-9 flex items-center px-2">
-                        {propDetails?.ownername || ""}
-                      </div>
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label text="Address" />
-                        <span>:</span>
-                      </div>
-                      <div className="w-full min-h-9 flex items-center px-2">
-                        {propDetails?.address || ""}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="Zone" />
-                        <span>:</span>
-                      </div>
-                      <Select value={values.zoneId} onValueChange={(v) => setFieldValue("zoneId", v)}>
-                        <SelectTrigger className="w-full h-9">
-                          <SelectValue placeholder="-- Select Option --" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {masterData.wards.map((w) => {
-                            const id = w.WARDID ?? w.wardid;
-                            const name = w.WARDNAME ?? w.wardname;
-                            return <SelectItem key={id} value={String(id)}>{name}</SelectItem>;
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                          <Label required text="First Name" />
-                          <span>:</span>
-                        </div>
-                      <Input 
-                        name="firstName" 
-                        value={values.firstName}
-                        onChange={handleChange}
-                        onBlur={() => handleTranslateBlur("firstName", "firstNameM")}
-                        className="h-9" 
-                      />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="Middle Name" />
-                        <span>:</span>
-                      </div>
-                      <Input 
-                        name="middleName" 
-                        value={values.middleName}
-                        onChange={handleChange}
-                        onBlur={() => handleTranslateBlur("middleName", "middleNameM")}
-                        className="h-9" />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="Last Name" />
-                        <span>:</span>
-                      </div>
-                      <Input 
-                        name="lastName" 
-                        value={values.lastName}
-                        onChange={handleChange}
-                        onBlur={() => handleTranslateBlur("lastName", "lastNameM")}
-                        className="h-9" 
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="प्रथम नाव(मराठी)" className="sm:whitespace-nowrap" />
-                        <span>:</span>
-                      </div>
-                      <Input 
-                        name="firstNameM" 
-                        value={values.firstNameM} 
-                        onChange={handleChange} 
-                        className="h-9" 
-                      />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="मधले नाव(मराठी)" className="sm:whitespace-nowrap" />
-                        <span>:</span>
-                      </div>
-                      <Input 
-                        name="middleNameM" 
-                        value={values.middleNameM} 
-                        onChange={handleChange} 
-                        className="h-9" 
-                      />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="आडनाव(मराठी)" className="sm:whitespace-nowrap" />
-                        <span>:</span>
-                      </div>
-                      <Input 
-                        name="lastNameM" 
-                        value={values.lastNameM} 
-                        onChange={handleChange} 
-                        className="h-9" 
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label text="Mobile No" />
-                        <span>:</span>
-                      </div>
-                      <Input name="mobileNo" value={values.mobileNo}
-                        onChange={(e) => setFieldValue("mobileNo", e.target.value.replace(/\D/g, "").slice(0, 10))}
-                        className="h-9" maxLength={10} />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label text="Aadhar Card No" className="sm:whitespace-nowrap" />
-                        <span>:</span>
-                      </div>
-                      <Input name="aadharNo" value={values.aadharNo}
-                        onChange={(e) => setFieldValue("aadharNo", e.target.value.replace(/\D/g, "").slice(0, 12))}
-                        className="h-9" maxLength={12} />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="Email" />
-                        <span>:</span>
-                      </div>
-                      <Input name="email" value={values.email} onChange={handleChange}
-                        type="email" className="h-9" maxLength={50} />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="Address" />
-                        <span>:</span>
-                      </div>
-                      <Input name="address" value={values.address}
-                        onChange={handleChange}
-                        onBlur={() => handleTranslateBlur("address", "addressM")}
-                        className="h-9" maxLength={1000} />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="पत्ता(मराठी)" />
-                        <span>:</span>
-                      </div>
-                      <Input name="addressM" value={values.addressM} onChange={handleChange}
-                        className="h-9" maxLength={1000} />
-                    </div>
-                  </div>
-
-                  {isWaterService && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                          <Label required text="पृष्ठभागाचा प्रकार" />
-                          <span>:</span>
-                        </div>
-                        <Select value={values.wtSewerageType} onValueChange={(v) => setFieldValue("wtSewerageType", v)}>
-                          <SelectTrigger className="w-full h-9">
-                            <SelectValue placeholder="-- Select --" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {masterData.waterSewerageTypes.map((s) => {
-                              const id = s.NUM_WTSEWARAGE_ID ?? s.num_wtsewarage_id;
-                              const name = s.VAR_WTSEWARAGE_NAME ?? s.var_wtsewarage_name;
-                              return <SelectItem key={id} value={String(id)}>{name}</SelectItem>;
-                            })}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="Purpose" />
-                        <span>:</span>
-                      </div>
-                      <Input name="purpose" value={values.purpose} onChange={handleChange}
-                        onBlur={() => handleTranslateBlur("purpose", "purposeM")}
-                        className="h-9" maxLength={500} />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                        <Label required text="उद्देश(मराठी)" />
-                        <span>:</span>
-                      </div>
-                      <Input name="purposeM" value={values.purposeM} onChange={handleChange}
-                        className="h-9" maxLength={500} />
-                    </div>
-                  </div>
-
-                  {isNocService && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                          <Label required text="NOC Purpose" />
-                          <span>:</span>
-                        </div>
-                        <Select value={values.nocPurposeId} onValueChange={(v) => setFieldValue("nocPurposeId", v)}>
-                          <SelectTrigger className="w-full h-9">
-                            <SelectValue placeholder="-- Select --" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {masterData.nocPurposes.map((n) => {
-                              const id = n.VAR_NOCPURPOSE_ID ?? n.var_nocpurpose_id;
-                              const name = n.VAR_NOCPURPOSE_NAME ?? n.var_nocpurpose_name;
-                              return <SelectItem key={id} value={String(id)}>{name}</SelectItem>;
-                            })}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  )}
-
-                  {isBndService && (
+                  {(!isPropCertService || showAppForm) && (
                     <>
-                      <hr />
-                      <h3 className="font-bold text-lg">
-                        {String(serviceId) === "14" ? "Birth Details" : "Death Details"}
-                      </h3>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                            <Label text="Reg. No" />
-                            <span>:</span>
-                          </div>
-                          <Input name="regNo" value={values.regNo} onChange={handleChange} className="h-9" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 border-y border-gray-300 py-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
+                          <Label text="Ward" />
+                          <span>:</span>
                         </div>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                            <Label text={String(serviceId) === "14" ? "Birth Date" : "Death Date"} />
-                            <span>:</span>
-                          </div>
-                          <Input name="regDate" type="date" value={values.regDate} onChange={handleChange} className="h-9" />
+                        <div className="w-full min-h-9 flex items-center px-2">
+                          {propDetails?.wardname || ""}
                         </div>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                            <Label text="Father Name" />
-                            <span>:</span>
-                          </div>
-                          <Input name="fatherName" value={values.fatherName} onChange={handleChange} className="h-9" />
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
+                          <Label text="Usage Type" />
+                          <span>:</span>
                         </div>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                            <Label text="Mother Name" />
-                            <span>:</span>
-                          </div>
-                          <Input name="motherName" value={values.motherName} onChange={handleChange} className="h-9" />
+                        <div className="w-full min-h-9 flex items-center px-2">
+                          {propDetails?.usagetype_name || ""}
                         </div>
-                        <div className="flex items-center">
-                          <Button type="button" className="bg-blue-900 hover:bg-blue-800 text-white"
-                            onClick={() => handleBndSearch(values)} disabled={isSearchingBnd}>
-                            {isSearchingBnd ? "Searching..." : "Search"}
-                          </Button>
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
+                          <Label text="Construction Type" />
+                          <span>:</span>
+                        </div>
+                        <div className="w-full min-h-9 flex items-center px-2">
+                          {propDetails?.consttype_name || ""}
                         </div>
                       </div>
 
-                      {bndRows.length > 0 && (
-                        <div className="overflow-x-auto border rounded">
-                          <div className="p-2 font-semibold">{bndHeader}</div>
-                          <ShadCNTable headers={bndHeaders} data={transformedBnd} keyMapping={bndKeyMapping} pagination={false} />
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
+                          <Label text="Prop Area" />
+                          <span>:</span>
+                        </div>
+                        <div className="w-full min-h-9 flex items-center px-2">
+                          {propDetails?.prop_area || ""}
+                        </div>
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
+                          <Label text="Prop Owner Name" />
+                          <span>:</span>
+                        </div>
+                        <div className="w-full min-h-9 flex items-center px-2">
+                          {propDetails?.ownername || ""}
+                        </div>
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-32 shrink-0 flex justify-start sm:justify-between items-center">
+                          <Label text="Address" />
+                          <span>:</span>
+                        </div>
+                        <div className="w-full min-h-9 flex items-center px-2">
+                          {propDetails?.address || ""}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                          <Label required text="Zone" />
+                          <span>:</span>
+                        </div>
+                        <Select value={values.zoneId} onValueChange={(v) => setFieldValue("zoneId", v)}>
+                          <SelectTrigger className="w-full h-9">
+                            <SelectValue placeholder="-- Select Option --" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {masterData.wards.map((w) => {
+                              const id = w.WARDID ?? w.wardid;
+                              const name = w.WARDNAME ?? w.wardname;
+                              return <SelectItem key={id} value={String(id)}>{name}</SelectItem>;
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="First Name" />
+                            <span>:</span>
+                          </div>
+                        <Input 
+                          name="firstName" 
+                          value={values.firstName}
+                          onChange={handleChange}
+                          onBlur={() => handleTranslateBlur("firstName", "firstNameM")}
+                          className="h-9" 
+                        />
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                          <Label required text="Middle Name" />
+                          <span>:</span>
+                        </div>
+                        <Input 
+                          name="middleName" 
+                          value={values.middleName}
+                          onChange={handleChange}
+                          onBlur={() => handleTranslateBlur("middleName", "middleNameM")}
+                          className="h-9" />
+                      </div>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                          <Label required text="Last Name" />
+                          <span>:</span>
+                        </div>
+                        <Input 
+                          name="lastName" 
+                          value={values.lastName}
+                          onChange={handleChange}
+                          onBlur={() => handleTranslateBlur("lastName", "lastNameM")}
+                          className="h-9" 
+                        />
+                      </div>
+                    </div>
+                    
+                    {!isPropCertService && (
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="प्रथम नाव(मराठी)" className="sm:whitespace-nowrap" />
+                            <span>:</span>
+                          </div>
+                          <Input 
+                            name="firstNameM" 
+                            value={values.firstNameM} 
+                            onChange={handleChange} 
+                            className="h-9" 
+                          />
+                        </div>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="मधले नाव(मराठी)" className="sm:whitespace-nowrap" />
+                            <span>:</span>
+                          </div>
+                          <Input 
+                            name="middleNameM" 
+                            value={values.middleNameM} 
+                            onChange={handleChange} 
+                            className="h-9" 
+                          />
+                        </div>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="आडनाव(मराठी)" className="sm:whitespace-nowrap" />
+                            <span>:</span>
+                          </div>
+                          <Input 
+                            name="lastNameM" 
+                            value={values.lastNameM} 
+                            onChange={handleChange} 
+                            className="h-9" 
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                          <Label text="Mobile No" />
+                          <span>:</span>
+                        </div>
+                        <Input name="mobileNo" value={values.mobileNo}
+                          onChange={(e) => setFieldValue("mobileNo", e.target.value.replace(/\D/g, "").slice(0, 10))}
+                          className="h-9" maxLength={10} />
+                      </div>
+                      {!isPropCertService && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label text="Aadhar Card No" className="sm:whitespace-nowrap" />
+                            <span>:</span>
+                          </div>
+                          <Input name="aadharNo" value={values.aadharNo}
+                            onChange={(e) => setFieldValue("aadharNo", e.target.value.replace(/\D/g, "").slice(0, 12))}
+                            className="h-9" maxLength={12} />
                         </div>
                       )}
-                      <hr />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                          <Label required text="Email" />
+                          <span>:</span>
+                        </div>
+                        <Input name="email" value={values.email} onChange={handleChange}
+                          type="email" className="h-9" maxLength={50} />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                          <Label required text="Address" />
+                          <span>:</span>
+                        </div>
+                        <Input name="address" value={values.address}
+                          onChange={handleChange}
+                          onBlur={() => handleTranslateBlur("address", "addressM")}
+                          className="h-9" maxLength={1000} />
+                      </div>
+                      {!isPropCertService && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="पत्ता(मराठी)" />
+                            <span>:</span>
+                          </div>
+                          <Input name="addressM" value={values.addressM} onChange={handleChange}
+                            className="h-9" maxLength={1000} />
+                        </div>
+                      )}
+                    </div>
+
+                    {isWaterService && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="पृष्ठभागाचा प्रकार" />
+                            <span>:</span>
+                          </div>
+                          <Select value={values.wtSewerageType} onValueChange={(v) => setFieldValue("wtSewerageType", v)}>
+                            <SelectTrigger className="w-full h-9">
+                              <SelectValue placeholder="-- Select --" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {masterData.waterSewerageTypes.map((s) => {
+                                const id = s.NUM_WTSEWARAGE_ID ?? s.num_wtsewarage_id;
+                                const name = s.VAR_WTSEWARAGE_NAME ?? s.var_wtsewarage_name;
+                                return <SelectItem key={id} value={String(id)}>{name}</SelectItem>;
+                              })}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+
+                    {!isPropCertService && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="Purpose" />
+                            <span>:</span>
+                          </div>
+                          <Input name="purpose" value={values.purpose} onChange={handleChange}
+                            onBlur={() => handleTranslateBlur("purpose", "purposeM")}
+                            className="h-9" maxLength={500} />
+                        </div>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="उद्देश(मराठी)" />
+                            <span>:</span>
+                          </div>
+                          <Input name="purposeM" value={values.purposeM} onChange={handleChange}
+                            className="h-9" maxLength={500} />
+                        </div>
+                      </div>
+                    )}
+
+                    {isNocService && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                            <Label required text="NOC Purpose" />
+                            <span>:</span>
+                          </div>
+                          <Select value={values.nocPurposeId} onValueChange={(v) => setFieldValue("nocPurposeId", v)}>
+                            <SelectTrigger className="w-full h-9">
+                              <SelectValue placeholder="-- Select --" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {masterData.nocPurposes.map((n) => {
+                                const id = n.VAR_NOCPURPOSE_ID ?? n.var_nocpurpose_id;
+                                const name = n.VAR_NOCPURPOSE_NAME ?? n.var_nocpurpose_name;
+                                return <SelectItem key={id} value={String(id)}>{name}</SelectItem>;
+                              })}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+
+                    {isBndService && (
+                      <>
+                        <hr />
+                        <h3 className="font-bold text-lg">
+                          {String(serviceId) === "14" ? "Birth Details" : "Death Details"}
+                        </h3>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                              <Label text="Reg. No" />
+                              <span>:</span>
+                            </div>
+                            <Input name="regNo" value={values.regNo} onChange={handleChange} className="h-9" />
+                          </div>
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                              <Label text={String(serviceId) === "14" ? "Birth Date" : "Death Date"} />
+                              <span>:</span>
+                            </div>
+                            <Input name="regDate" type="date" value={values.regDate} onChange={handleChange} className="h-9" />
+                          </div>
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                              <Label text="Father Name" />
+                              <span>:</span>
+                            </div>
+                            <Input name="fatherName" value={values.fatherName} onChange={handleChange} className="h-9" />
+                          </div>
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                              <Label text="Mother Name" />
+                              <span>:</span>
+                            </div>
+                            <Input name="motherName" value={values.motherName} onChange={handleChange} className="h-9" />
+                          </div>
+                          <div className="flex items-center">
+                            <Button type="button" className="bg-blue-900 hover:bg-blue-800 text-white"
+                              onClick={() => handleBndSearch(values)} disabled={isSearchingBnd}>
+                              {isSearchingBnd ? "Searching..." : "Search"}
+                            </Button>
+                          </div>
+                        </div>
+
+                        {bndRows.length > 0 && (
+                          <div className="overflow-x-auto border rounded">
+                            <div className="p-2 font-semibold">{bndHeader}</div>
+                            <ShadCNTable headers={bndHeaders} data={transformedBnd} keyMapping={bndKeyMapping} pagination={false} />
+                          </div>
+                        )}
+                        <hr />
+                      </>
+                    )}
+
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <div className="sm:w-40 shrink-0 flex justify-between items-center">
+                        <Label required text="Approve" />
+                      </div>
+                      <Input
+                        id="approved"
+                        type="checkbox"
+                        checked={values.approved}
+                        onChange={(e) => setFieldValue("approved", e.target.checked)}
+                        className="mt-1 h-4 w-4"
+                      />
+                      <label htmlFor="approved" className="text-sm text-gray-700">
+                        All the above filled information are correct; in case of any incorrect information I will be responsible for that.
+                      </label>
+                    </div>
+
+                    <div className="flex justify-center items-center gap-3 pt-4 border-t">
+                      <Button type="submit" className="bg-blue-900 hover:bg-blue-800 text-white" disabled={disableSubmit}>
+                        {loading ? "Submitting..." : "Save Details"}
+                      </Button>
+                      <Button type="button" variant="outline" className="bg-gray-100 hover:bg-gray-200" onClick={() => navigate("/")}>
+                        Back
+                      </Button>
+                    </div>
                     </>
                   )}
-
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                    <div className="sm:w-40 shrink-0 flex justify-between items-center">
-                      <Label required text="Approve" />
-                    </div>
-                    <Input
-                      id="approved"
-                      type="checkbox"
-                      checked={values.approved}
-                      onChange={(e) => setFieldValue("approved", e.target.checked)}
-                      className="mt-1 h-4 w-4"
-                    />
-                    <label htmlFor="approved" className="text-sm text-gray-700">
-                      All the above filled information are correct; in case of any incorrect information I will be responsible for that.
-                    </label>
-                  </div>
-
-                  <div className="flex justify-center items-center gap-3 pt-4 border-t">
-                    <Button type="submit" className="bg-blue-900 hover:bg-blue-800 text-white" disabled={disableSubmit}>
-                      {loading ? "Submitting..." : "Save Details"}
-                    </Button>
-                    <Button type="button" variant="outline" className="bg-gray-100 hover:bg-gray-200" onClick={() => navigate("/")}>
-                      Back
-                    </Button>
-                  </div>
                 </CardContent>
               </Card>
             </motion.div>
