@@ -129,52 +129,110 @@ const FrmAppAuthorisationList = () => {
 
       console.log("Application List Response:", response);
 
-      if (response.data.ok) {
-        const payload = response.data.data || {};
-        const result = payload.data ?? payload;
+      // if (response.data.ok) {
+      //   const payload = response.data.data || {};
+      //   const result = payload.data ?? payload;
 
-        const data = Array.isArray(result)
-          ? result
-          : result.rows || payload.rows || [];
+      //   const data = Array.isArray(result)
+      //     ? result
+      //     : result.rows || payload.rows || [];
 
-        const newFlag =
-          payload.nextFlag ??
-          result.nextFlag ??
-          (data.length ? data[data.length - 1].APLINO : null);
+      //   const newFlag =
+      //     payload.nextFlag ??
+      //     result.nextFlag ??
+      //     (data.length ? data[data.length - 1].APLINO : null);
 
-        const moreRecords =
-          payload.hasMore ??
-          result.hasMore ??
-          data.length === LIMIT;
+      //   const moreRecords =
+      //     payload.hasMore ??
+      //     result.hasMore ??
+      //     data.length === LIMIT;
 
-        const updatedData = append
-          ? [...tableData, ...data]
-          : data;
+      //   const updatedData = append
+      //     ? [...tableData, ...data]
+      //     : data;
 
-        setTableData(updatedData);
-        setNextFlag(newFlag);
-        setHasMore(Boolean(moreRecords && newFlag));
+      //   setTableData(updatedData);
+      //   setNextFlag(newFlag);
+      //   setHasMore(Boolean(moreRecords && newFlag));
 
-        // APPLY EXISTING SEARCH ON UPDATED RECORDS
-        if (searchText.trim()) {
-          const words = searchText.toLowerCase().split(/\s+/);
-          setFilteredData(
-            updatedData.filter((row) => {
-              const rowString = Object.values(row).join(" ").toLowerCase();
-              return words.every((word) => rowString.includes(word));
-            })
-          );
-        } else {
-          setFilteredData(updatedData);
-        }
+      //   // APPLY EXISTING SEARCH ON UPDATED RECORDS
+      //   if (searchText.trim()) {
+      //     const words = searchText.toLowerCase().split(/\s+/);
+      //     setFilteredData(
+      //       updatedData.filter((row) => {
+      //         const rowString = Object.values(row).join(" ").toLowerCase();
+      //         return words.every((word) => rowString.includes(word));
+      //       })
+      //     );
+      //   } else {
+      //     setFilteredData(updatedData);
+      //   }
 
-        if (!append && data.length === 0) {
-          Swal.fire({
-            text: "Record Not Found",
-            confirmButtonColor: "#1e3a8a",
-          });
-        }
+      //   if (!append && data.length === 0) {
+      //     Swal.fire({
+      //       text: "Record Not Found",
+      //       confirmButtonColor: "#1e3a8a",
+      //     });
+      //   }
+      // }
+
+    if (response.data.ok) {
+      const payload = response.data.data || {};
+      const result = payload.data ?? payload;
+
+      const data = Array.isArray(result)
+        ? result
+        : result.rows || payload.rows || [];
+
+      const newFlag =
+        payload.nextFlag ??
+        result.nextFlag ??
+        (data.length ? data[data.length - 1].APLINO : null);
+
+      const moreRecords =
+        payload.hasMore ?? result.hasMore ?? data.length === LIMIT;
+
+      let updatedData;
+      if (append) {
+        const seen = new Set(tableData.map((r) => String(r.APLINO)));
+        const uniqueNew = data.filter((r) => !seen.has(String(r.APLINO)));
+        updatedData = [...tableData, ...uniqueNew];
+      } else {
+        const seen = new Set();
+        updatedData = data.filter((r) => {
+          const k = String(r.APLINO);
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        });
       }
+
+      const cursorStuck =
+        append && nextFlag && newFlag && String(newFlag) === String(nextFlag);
+
+      setTableData(updatedData);
+      setNextFlag(newFlag);
+      setHasMore(Boolean(moreRecords && newFlag && !cursorStuck));
+
+      if (searchText.trim()) {
+        const words = searchText.toLowerCase().split(/\s+/);
+        setFilteredData(
+          updatedData.filter((row) => {
+            const rowString = Object.values(row).join(" ").toLowerCase();
+            return words.every((word) => rowString.includes(word));
+          })
+        );
+      } else {
+        setFilteredData(updatedData);
+      }
+
+      if (!append && data.length === 0) {
+        Swal.fire({
+          text: "Record Not Found",
+          confirmButtonColor: "#1e3a8a",
+        });
+      }
+    }  
     } catch (error) {
       console.error("Error fetching application list:", error);
       Swal.fire({
@@ -189,7 +247,6 @@ const FrmAppAuthorisationList = () => {
     }
   };
 
-  // LOAD NEXT RECORDS
   const handleLoadMore = () => {
     if (nextFlag && hasMore && !loadingMore) {
       fetchApplicationList(nextFlag, true);
