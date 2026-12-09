@@ -1,6 +1,9 @@
 const asyncHandler = require("../../../libs/asyncHandler");
 const { ok, fail } = require("../../../libs/response");
+const { PreviewAssessmentCertificateHelper, PreviewNoDueCertificateHelper } = require("../../../utils/pdfHelper/PreviewCertificateWatermarkHelper");
 const service = require("./FrmNewTaxRecoveryReg.service");
+const { getCorporationDetailsService } = require("../../Dashboard/Dashboard.service");
+const path = require("path");
 
 exports.getWardList = asyncHandler(async (req, res) => {
   const ulbID = req.body.ulbID || req.user?.ulbID;
@@ -153,6 +156,8 @@ exports.insertNewTaxApplication = asyncHandler(async (req, res) => {
   if (!serviceId) return fail(res, "Service ID is required");
   if (!userId) return fail(res, "User ID is required");
 
+  const isPropCertService = ["2", "3"].includes(String(serviceId));
+
   const isPropertySearch = PROPERTY_SEARCH_ULB_IDS.includes(String(ulbID));
 
   // Property Search ULB conditions
@@ -198,16 +203,19 @@ exports.insertNewTaxApplication = asyncHandler(async (req, res) => {
   if (!lastName) return fail(res, "Last Name can not be blank");
 
   // Marathi Name
-  if (!firstNameM) {
-    return fail(res, "First Name in Marathi can not be blank");
-  }
 
-  if (!middleNameM) {
-    return fail(res, "Middle Name in Marathi can not be blank");
-  }
+  if(!isPropCertService) {
+    if (!firstNameM) {
+      return fail(res, "First Name in Marathi can not be blank");
+    }
 
-  if (!lastNameM) {
-    return fail(res, "Last Name in Marathi can not be blank");
+    if (!middleNameM) {
+      return fail(res, "Middle Name in Marathi can not be blank");
+    }
+
+    if (!lastNameM) {
+      return fail(res, "Last Name in Marathi can not be blank");
+    }
   }
 
   // Mobile Number
@@ -227,15 +235,17 @@ exports.insertNewTaxApplication = asyncHandler(async (req, res) => {
   // Address
   if (!address) return fail(res, "Address can not be blank");
 
-  if (!addressM) {
-    return fail(res, "Address in Marathi can not be blank");
-  }
+  if(!isPropCertService) {
+    if (!addressM) {
+      return fail(res, "Address in Marathi can not be blank");
+    }
 
-  // Purpose
-  if (!purpose) return fail(res, "Purpose can not be blank");
+    // Purpose
+    if (!purpose) return fail(res, "Purpose can not be blank");
 
-  if (!purposeM) {
-    return fail(res, "Purpose in Marathi can not be blank");
+    if (!purposeM) {
+      return fail(res, "Purpose in Marathi can not be blank");
+    }
   }
 
   // Service ID = 16 : Water Sewerage Type
@@ -353,4 +363,96 @@ exports.searchBNDRecords = asyncHandler(async (req, res) => {
   const result = await service.searchBNDRecordsService(req.body);
 
   return ok(res, result, "Birth and Death records fetched successfully");
+});
+
+exports.previewCertificate = asyncHandler(async (req, res) => {
+  const filters = req.body;
+
+  if (!filters.serviceId) {
+    return fail(res, "serviceId is required");
+  }
+
+  if (!filters.propNo) {
+    return fail(res, "Property No. Not Found");
+  }
+
+  if (!filters.ulbId) {
+    return fail(res, "ulbId is required");
+  }
+
+  const serviceResult = await service.previewCertificateService(filters);
+
+  if (
+    !serviceResult ||
+    serviceResult.status !== "SUCCESS" ||
+    !serviceResult.data ||
+    serviceResult.data.length === 0
+  ) {
+    return res.status(404).json({
+      success: false,
+      message: serviceResult?.message || "No Record Found For Print",
+    });
+  }
+
+  const reportData = serviceResult.data;
+
+  let corporationName = "";
+  let ulbLogo = "";
+
+  try {
+    const corporationResponse = await getCorporationDetailsService({
+      corporationId: filters.ulbId,
+    });
+    const corporationData = corporationResponse?.data || {};
+    const corporation = corporationData?.corporation || {};
+    corporationName = corporation?.VAR_CORPORATION_NAME || "";
+
+    if (corporationData?.logo) {
+      ulbLogo = `data:image/png;base64,${corporationData.logo}`;
+    }
+  } catch (e) {
+    console.warn("Corporation details lookup fallback:", e.message);
+  }
+
+  let pdf;
+
+  if (String(filters.serviceId) === "2") {
+    pdf = await PreviewAssessmentCertificateHelper({
+      rows: reportData,
+      corporationName: corporationName || "कर्जत नगर परिषद",
+      ulbLogo: ulbLogo || path.join(process.cwd(), "public", "tmclogo.jpg"),
+      serviceId: filters.serviceId,
+      watermark: "NOT VERIFIED",
+    });
+  } else if (String(filters.serviceId) === "3") {
+    pdf = await PreviewNoDueCertificateHelper({
+      rows: reportData,
+      corporationName: corporationName || "कर्जत नगर परिषद",
+      ulbLogo: ulbLogo || path.join(process.cwd(), "public", "tmclogo.jpg"),
+      watermark: "NOT VERIFIED",
+    });
+  } else {
+    return res.status(400).json({
+      success: false,
+      message: "Preview is only available for Assessment and No Dues Certificate",
+    });
+  }
+
+  if (!pdf || !pdf.filePath) {
+    return res.status(500).json({
+      success: false,
+      message: "PDF generation failed",
+    });
+  }
+
+  const pdfUrl = `${process.env.BASE_URL}/pdf/${path.basename(pdf.filePath)}`;
+
+  return res.json({
+    success: true,
+    message: "Preview PDF Generated Successfully",
+    fileName: pdf.fileName,
+    pdfUrl,
+    serviceId: filters.serviceId,
+    propNo: filters.propNo,
+  });
 });

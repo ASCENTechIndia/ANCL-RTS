@@ -33,4 +33,6 @@ router.post("/get-amc-no-dues-details", controller.getAMCNoDuesDetails);
 
 router.post("/search-bnd-records",  controller.searchBNDRecords);
 
+router.post("/preview-certificate", controller.previewCertificate);
+
 module.exports = router;
