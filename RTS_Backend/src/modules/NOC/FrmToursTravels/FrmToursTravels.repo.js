@@ -176,7 +176,7 @@ async function getServiceFields({ serviceId, deptId, ulbId }) {
        f.num_fld_id                 AS FieldId,
        f.var_fld_name               AS FieldName,
        f.var_fld_shortname          AS FieldShortName
-    FROM aorts_tmcservice_def s
+    FROM aorts_service_def s
     INNER JOIN admins.aoms_dept_mas d
             ON d.num_dept_id = s.num_service_deptid
     INNER JOIN aorts_nocfields_config fc

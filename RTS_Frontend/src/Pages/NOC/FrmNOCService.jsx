@@ -130,6 +130,8 @@ const FrmNOCService = () => {
   const serviceId = locationState.serviceId;
   const deptId = locationState.deptId || user?.deptId;
   const serviceName = locationState.serviceName || "NOC";
+  const MINIMAL_SERVICES = new Set([841, 847]);
+  const isMinimalService = MINIMAL_SERVICES.has(Number(serviceId));
 
   const [loading, setLoading] = useState(false);
   const [fieldsLoading, setFieldsLoading] = useState(true);
@@ -232,6 +234,12 @@ const FrmNOCService = () => {
 
   useEffect(() => {
     const fetchServiceFields = async () => {
+      if (isMinimalService) {
+        setVisibleFieldIds(new Set());
+        setFieldsLoading(false);
+        return;
+      }
+
       if (!serviceId || !deptId || !ulbId) {
         console.warn("Missing serviceId/deptId/ulbId, skipping field fetch");
         setFieldsLoading(false);
@@ -305,28 +313,29 @@ const FrmNOCService = () => {
     setLoading(true);
 
     try {
-      const validationResult = toursAndTravelsValidationSchema.safeParse({
-        firstName: values.firstName,
-        middleName: values.middleName,
-        lastName: values.lastName,
-        mobileNo: values.mobileNo,
-        emailId: values.emailId,
-        aadharNo: values.aadharNo,
-        residentialAddress: values.residentialAddress,
-        businessType: values.businessType,
-        businessDescription: values.businessDescription,
-        zoneId: values.zoneId,
-      });
-
-      if (!validationResult.success) {
-        Swal.fire({
-          text: validationResult.error.issues[0].message,
-          confirmButtonColor: "#1e3a8a",
-          allowOutsideClick: false,
+        const validationResult = toursAndTravelsValidationSchema.safeParse({
+          firstName: values.firstName,
+          middleName: values.middleName,
+          lastName: values.lastName,
+          mobileNo: values.mobileNo,
+          emailId: values.emailId,
+          aadharNo: values.aadharNo,
+          residentialAddress: values.residentialAddress,
+          businessType: values.businessType,
+          businessDescription: values.businessDescription,
+          zoneId: values.zoneId,
         });
-        setLoading(false);
-        return;
-      }
+
+        if (!validationResult.success) {
+          Swal.fire({
+            text: validationResult.error.issues[0].message,
+            confirmButtonColor: "#1e3a8a",
+            allowOutsideClick: false,
+          });
+          setLoading(false);
+          return;
+        }
+
 
       const dynamicErrors = validateDynamicFields(values, visibleFieldIds);
       const firstDynamicKey = Object.keys(dynamicErrors)[0];
@@ -564,515 +573,517 @@ const FrmNOCService = () => {
       }) => (
         <Form>
           <div className="space-y-6">
-            <ApplicantDetails />
+            <ApplicantDetails isMinimalService={isMinimalService} />
 
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <Card className="border shadow-sm">
-                <CardHeader className="border-b">
-                  <CardTitle className="text-lg font-semibold">
-                    आवश्यक डेटा : NOC for {serviceName}
-                  </CardTitle>
-                </CardHeader>
+            {!isMinimalService && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                <Card className="border shadow-sm">
+                  <CardHeader className="border-b">
+                    <CardTitle className="text-lg font-semibold">
+                      आवश्यक डेटा : NOC for {serviceName}
+                    </CardTitle>
+                  </CardHeader>
 
-                <CardContent className="p-4 sm:p-6 space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {isVisible(11) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="परवानगी या दिनांकापासून" />
-                          <span>:</span>
-                        </div>
-                        <DatePicker
-                          value={values.permitFromDate || undefined}
-                          onChange={(date) =>
-                            setFieldValue("permitFromDate", date || null)
-                          }
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(12) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="परवानगी या दिनांकापर्यंत" />
-                          <span>:</span>
-                        </div>
-                        <DatePicker
-                          value={values.permitToDate || undefined}
-                          onChange={(date) =>
-                            setFieldValue("permitToDate", date || null)
-                          }
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(13) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="मालमत्ता क्रमांक" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="propertyNo"
-                          value={values.propertyNo || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(14) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="व्यवसायाचा पत्ता" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="businessAddress"
-                          value={values.businessAddress || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(15) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="नळ जोडणी क्र." />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="waterConnectionNo"
-                          value={values.waterConnectionNo || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(16) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="व्यवसाय परवाना क्रमांक" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="businessLicenseNo"
-                          value={values.businessLicenseNo || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(17) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="परवाना प्रकार" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="licenseType"
-                          value={values.licenseType || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(18) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label
-                            required
-                            text="बांधकाम परवानगी प्रस्ताव क्रमांक"
+                  <CardContent className="p-4 sm:p-6 space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {isVisible(11) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="परवानगी या दिनांकापासून" />
+                            <span>:</span>
+                          </div>
+                          <DatePicker
+                            value={values.permitFromDate || undefined}
+                            onChange={(date) =>
+                              setFieldValue("permitFromDate", date || null)
+                            }
+                            className="w-full h-9"
                           />
-                          <span>:</span>
                         </div>
-                        <Input
-                          name="buildingPermissionProposalNo"
-                          value={values.buildingPermissionProposalNo || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
+                      )}
 
-                    {isVisible(19) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="भोगावटा प्रमाणपत्र क्रमांक" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="occupancyCertificateNo"
-                          value={values.occupancyCertificateNo || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(20) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="रस्त्याचे प्रकार" />
-                          <span>:</span>
-                        </div>
-
-                        <Select
-                          value={values.roadType ? String(values.roadType) : ""}
-                          onValueChange={(value) => {
-                            setFieldValue("roadType", String(value));
-                          }}
-                        >
-                          <SelectTrigger className="w-full h-9">
-                            <SelectValue placeholder="रस्त्याचे प्रकार निवडा" />
-                          </SelectTrigger>
-
-                          <SelectContent>
-                            {roadTypeList.map((road) => (
-                              <SelectItem
-                                key={String(road.ROADTYPEID)}
-                                value={String(road.ROADTYPEID)}
-                              >
-                                {road.ROADTYPENAME}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-
-                    {isVisible(21) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="रस्त्याची लांबी (मीटर)" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          type="number"
-                          name="roadLength"
-                          value={values.roadLength || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(22) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="रस्त्याची रुंदी (मीटर)" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          type="number"
-                          name="roadWidth"
-                          value={values.roadWidth || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(23) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="रस्त्याची लांबीरुंदी" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          type="number"
-                          name="roadLengthWidth"
-                          value={values.roadLengthWidth || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(24) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="खोदण्याचे आकार" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          type="number"
-                          name="excavationArea"
-                          value={values.excavationArea || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(25) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="खोदाईचे प्रारंभिक बिंदू" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="excavationStartPoint"
-                          value={values.excavationStartPoint || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(26) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="खोदाईचे शेवटी बिंदू" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="excavationEndPoint"
-                          value={values.excavationEndPoint || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(27) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="अक्षांश" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="latitude"
-                          value={values.latitude || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(28) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="रेखांश" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="longitude"
-                          value={values.longitude || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(29) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="रुग्णालयाचे नाव" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="hospitalName"
-                          value={values.hospitalName || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(30) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="आरोग्य एनओसी क्रमांक" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          name="healthAgencyNo"
-                          value={values.healthAgencyNo || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(31) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label
-                            required
-                            text="मंडपसाठी विनंती केलेले क्षेत्र"
+                      {isVisible(12) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="परवानगी या दिनांकापर्यंत" />
+                            <span>:</span>
+                          </div>
+                          <DatePicker
+                            value={values.permitToDate || undefined}
+                            onChange={(date) =>
+                              setFieldValue("permitToDate", date || null)
+                            }
+                            className="w-full h-9"
                           />
-                          <span>:</span>
                         </div>
-                        <Input
-                          type="number"
-                          name="fixedArea"
-                          value={values.fixedArea || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
+                      )}
 
-                    {isVisible(32) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="नवीन होर्डिंग" />
-                          <span>:</span>
-                        </div>
-                        <Select
-                          value={values.newHoarding || ""}
-                          onValueChange={(value) =>
-                            setFieldValue("newHoarding", value)
-                          }
-                        >
-                          <SelectTrigger className={`w-full h-9`}>
-                            <SelectValue placeholder="--Select Option--" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {YES_NO_OPTIONS.map((item) => (
-                              <SelectItem key={item.id} value={item.id}>
-                                {item.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-
-                    {isVisible(33) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="होर्डिंगची संख्या" />
-                          <span>:</span>
-                        </div>
-                        <Input
-                          type="number"
-                          name="hoardingNumber"
-                          value={values.hoardingNumber || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
-
-                    {isVisible(34) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label
-                            required
-                            text="जाहिरातीसाठी विनंती केलेले क्षेत्र"
+                      {isVisible(13) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="मालमत्ता क्रमांक" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="propertyNo"
+                            value={values.propertyNo || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
                           />
-                          <span>:</span>
                         </div>
-                        <Input
-                          type="number"
-                          name="advertisingArea"
-                          value={values.advertisingArea || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
+                      )}
 
-                    {isVisible(35) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="दिवसांची संख्या" />
-                          <span>:</span>
+                      {isVisible(14) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="व्यवसायाचा पत्ता" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="businessAddress"
+                            value={values.businessAddress || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
                         </div>
-                        <Input
-                          type="number"
-                          name="numberOfLights"
-                          value={values.numberOfLights || ""}
-                          onChange={handleChange}
-                          onBlur={handleBlur}
-                          className="w-full h-9"
-                        />
-                      </div>
-                    )}
+                      )}
 
-                    {isVisible(36) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="होर्डिंगचे प्रकार" />
-                          <span>:</span>
+                      {isVisible(15) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="नळ जोडणी क्र." />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="waterConnectionNo"
+                            value={values.waterConnectionNo || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
                         </div>
-                        <Select
-                          value={values.hoardingType || ""}
-                          onValueChange={(value) =>
-                            setFieldValue("hoardingType", value)
-                          }
-                        >
-                          <SelectTrigger className={`w-full h-9`}>
-                            <SelectValue placeholder="--Select Option--" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {HOARDING_TYPES.map((item) => (
-                              <SelectItem key={item.id} value={item.id}>
-                                {item.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
+                      )}
 
-                    {isVisible(37) && (
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
-                          <Label required text="होर्डिंगचे उप प्रकार" />
-                          <span>:</span>
+                      {isVisible(16) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="व्यवसाय परवाना क्रमांक" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="businessLicenseNo"
+                            value={values.businessLicenseNo || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
                         </div>
-                        <Select
-                          value={values.hoardingSubType || ""}
-                          onValueChange={(value) =>
-                            setFieldValue("hoardingSubType", value)
-                          }
-                        >
-                          <SelectTrigger className={`w-full h-9`}>
-                            <SelectValue placeholder="--Select Option--" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {HOARDING_SUB_TYPES.map((item) => (
-                              <SelectItem key={item.id} value={item.id}>
-                                {item.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+                      )}
+
+                      {isVisible(17) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="परवाना प्रकार" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="licenseType"
+                            value={values.licenseType || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(18) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label
+                              required
+                              text="बांधकाम परवानगी प्रस्ताव क्रमांक"
+                            />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="buildingPermissionProposalNo"
+                            value={values.buildingPermissionProposalNo || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(19) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="भोगावटा प्रमाणपत्र क्रमांक" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="occupancyCertificateNo"
+                            value={values.occupancyCertificateNo || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(20) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="रस्त्याचे प्रकार" />
+                            <span>:</span>
+                          </div>
+
+                          <Select
+                            value={values.roadType ? String(values.roadType) : ""}
+                            onValueChange={(value) => {
+                              setFieldValue("roadType", String(value));
+                            }}
+                          >
+                            <SelectTrigger className="w-full h-9">
+                              <SelectValue placeholder="रस्त्याचे प्रकार निवडा" />
+                            </SelectTrigger>
+
+                            <SelectContent>
+                              {roadTypeList.map((road) => (
+                                <SelectItem
+                                  key={String(road.ROADTYPEID)}
+                                  value={String(road.ROADTYPEID)}
+                                >
+                                  {road.ROADTYPENAME}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
+                      {isVisible(21) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="रस्त्याची लांबी (मीटर)" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="roadLength"
+                            value={values.roadLength || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(22) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="रस्त्याची रुंदी (मीटर)" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="roadWidth"
+                            value={values.roadWidth || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(23) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="रस्त्याची लांबीरुंदी" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="roadLengthWidth"
+                            value={values.roadLengthWidth || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(24) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="खोदण्याचे आकार" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="excavationArea"
+                            value={values.excavationArea || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(25) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="खोदाईचे प्रारंभिक बिंदू" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="excavationStartPoint"
+                            value={values.excavationStartPoint || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(26) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="खोदाईचे शेवटी बिंदू" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="excavationEndPoint"
+                            value={values.excavationEndPoint || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(27) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="अक्षांश" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="latitude"
+                            value={values.latitude || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(28) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="रेखांश" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="longitude"
+                            value={values.longitude || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(29) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="रुग्णालयाचे नाव" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="hospitalName"
+                            value={values.hospitalName || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(30) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="आरोग्य एनओसी क्रमांक" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            name="healthAgencyNo"
+                            value={values.healthAgencyNo || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(31) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label
+                              required
+                              text="मंडपसाठी विनंती केलेले क्षेत्र"
+                            />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="fixedArea"
+                            value={values.fixedArea || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(32) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="नवीन होर्डिंग" />
+                            <span>:</span>
+                          </div>
+                          <Select
+                            value={values.newHoarding || ""}
+                            onValueChange={(value) =>
+                              setFieldValue("newHoarding", value)
+                            }
+                          >
+                            <SelectTrigger className={`w-full h-9`}>
+                              <SelectValue placeholder="--Select Option--" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {YES_NO_OPTIONS.map((item) => (
+                                <SelectItem key={item.id} value={item.id}>
+                                  {item.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
+                      {isVisible(33) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="होर्डिंगची संख्या" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="hoardingNumber"
+                            value={values.hoardingNumber || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(34) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label
+                              required
+                              text="जाहिरातीसाठी विनंती केलेले क्षेत्र"
+                            />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="advertisingArea"
+                            value={values.advertisingArea || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(35) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="दिवसांची संख्या" />
+                            <span>:</span>
+                          </div>
+                          <Input
+                            type="number"
+                            name="numberOfLights"
+                            value={values.numberOfLights || ""}
+                            onChange={handleChange}
+                            onBlur={handleBlur}
+                            className="w-full h-9"
+                          />
+                        </div>
+                      )}
+
+                      {isVisible(36) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="होर्डिंगचे प्रकार" />
+                            <span>:</span>
+                          </div>
+                          <Select
+                            value={values.hoardingType || ""}
+                            onValueChange={(value) =>
+                              setFieldValue("hoardingType", value)
+                            }
+                          >
+                            <SelectTrigger className={`w-full h-9`}>
+                              <SelectValue placeholder="--Select Option--" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {HOARDING_TYPES.map((item) => (
+                                <SelectItem key={item.id} value={item.id}>
+                                  {item.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
+                      {isVisible(37) && (
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                          <div className="sm:w-40 shrink-0 flex justify-start sm:justify-between items-center">
+                            <Label required text="होर्डिंगचे उप प्रकार" />
+                            <span>:</span>
+                          </div>
+                          <Select
+                            value={values.hoardingSubType || ""}
+                            onValueChange={(value) =>
+                              setFieldValue("hoardingSubType", value)
+                            }
+                          >
+                            <SelectTrigger className={`w-full h-9`}>
+                              <SelectValue placeholder="--Select Option--" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {HOARDING_SUB_TYPES.map((item) => (
+                                <SelectItem key={item.id} value={item.id}>
+                                  {item.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
 
             {tableData.length > 0 && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
