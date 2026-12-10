@@ -77,8 +77,8 @@ exports.getCitizenDetailsByMobile = asyncHandler(async (req, res) => {
 
 exports.employeeLoginController = asyncHandler(async (req, res) => {
   const data = await service.employeeLoginService({
-    corpId : req.body.corpId,
-    userId : req.body.userId,
+    corpId: req.body.corpId,
+    userId: req.body.userId,
     password: req.body.password,
   });
 
@@ -89,4 +89,14 @@ exports.refreshToken = asyncHandler(async (req, res) => {
   const refreshToken = req.body.refreshToken || req.cookies?.refreshToken || req.headers["x-refresh-token"];
   const data = await service.refreshAccessToken(refreshToken);
   return ok(res, data, "Access token refreshed successfully");
+});
+
+exports.translateTextController = asyncHandler(async (req, res) => {
+  const { text, source, target } = req.body;
+  const result = await service.translateTextService({ text, source, target });
+
+  if (!result.success) {
+    return fail(res, result.message);
+  }
+  return ok(res, result.data, result.message ?? "Text translated successfully");
 });

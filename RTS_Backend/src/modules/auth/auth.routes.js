@@ -15,5 +15,6 @@ router.get("/me",  isValidToken, controller.me);
 router.post("/citizen-details",  controller.getCitizenDetailsByMobile);
 router.post("/employee-login",  controller.employeeLoginController);
 router.post("/refresh-token",  controller.refreshToken);
+router.post("/translate", controller.translateTextController);
 
 module.exports = router;

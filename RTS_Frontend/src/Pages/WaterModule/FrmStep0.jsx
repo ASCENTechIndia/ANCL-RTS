@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import config from "@/utils/config";
 import { DatePicker } from "@/components/ui/calendar";
+import useBilingualTranslation from "@/utils/useBilingualTranslation";
 
 const BND_SERVICES = [14, 15, 342, 343];
 const FIRE_SERVICES = [12, 13, 553];
@@ -488,6 +489,7 @@ const FrmStep0 = () => {
             }
         },
     });
+    const { handleTranslationChange } = useBilingualTranslation(formik);
 
     useEffect(() => {
         if (!token || !ulbId || !serviceId) return;
@@ -708,7 +710,7 @@ const FrmStep0 = () => {
     return (
         <div className="mx-auto w-full space-y-2 p-3">
 
-            <FormikProvider value={formik}>
+            <FormikProvider value={formik} >
                 <Form
                     onSubmit={async (e) => {
                         e.preventDefault();
@@ -724,10 +726,11 @@ const FrmStep0 = () => {
                         formik.handleSubmit(e);
                     }}
                     className="flex flex-col gap-5"
+
                 >
                     <Card className="border shadow-sm">
                         <CardHeader className="border-b">
-                            <CardTitle className="text-base font-semibold">Applicant Details</CardTitle>
+                            <CardTitle className="text-base font-semibold">{serviceName} Details</CardTitle>
                         </CardHeader>
                         <CardContent className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2 xl:grid-cols-3">
                             {!isImc && (
@@ -751,39 +754,38 @@ const FrmStep0 = () => {
                             )}
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="First Name" htmlFor="firstName" required />
-
                                 <span className="text-center">:</span>
-                                <Input id="firstName" name="firstName" type="text" value={formik.values.firstName ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="firstName" name="firstName" type="text" value={formik.values.firstName ?? ""} onChange={(e) => handleTranslationChange(e, "firstName", "firstNameMarathi")} onBlur={formik.handleBlur} />
                             </div>
+
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Middle Name" htmlFor="middleName" required />
-
                                 <span className="text-center">:</span>
-                                <Input id="middleName" name="middleName" type="text" value={formik.values.middleName ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="middleName" name="middleName" type="text" value={formik.values.middleName ?? ""} onChange={(e) => handleTranslationChange(e, "middleName", "middleNameMarathi")} onBlur={formik.handleBlur} />
                             </div>
+
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Last Name" htmlFor="lastName" required />
-
                                 <span className="text-center">:</span>
-                                <Input id="lastName" name="lastName" type="text" value={formik.values.lastName ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="lastName" name="lastName" type="text" value={formik.values.lastName ?? ""} onChange={(e) => handleTranslationChange(e, "lastName", "lastNameMarathi")} onBlur={formik.handleBlur} />
                             </div>
+
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="First Name (Marathi)" htmlFor="firstNameMarathi" required />
-
                                 <span className="text-center">:</span>
-                                <Input id="firstNameMarathi" name="firstNameMarathi" type="text" value={formik.values.firstNameMarathi ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="firstNameMarathi" name="firstNameMarathi" type="text" value={formik.values.firstNameMarathi ?? ""} onChange={(e) => handleTranslationChange(e, "firstName", "firstNameMarathi")} onBlur={formik.handleBlur} />
                             </div>
+
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Middle Name (Marathi)" htmlFor="middleNameMarathi" required />
-
                                 <span className="text-center">:</span>
-                                <Input id="middleNameMarathi" name="middleNameMarathi" type="text" value={formik.values.middleNameMarathi ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="middleNameMarathi" name="middleNameMarathi" type="text" value={formik.values.middleNameMarathi ?? ""} onChange={(e) => handleTranslationChange(e, "middleName", "middleNameMarathi")} onBlur={formik.handleBlur} />
                             </div>
+
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Last Name (Marathi)" htmlFor="lastNameMarathi" required />
-
                                 <span className="text-center">:</span>
-                                <Input id="lastNameMarathi" name="lastNameMarathi" type="text" value={formik.values.lastNameMarathi ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="lastNameMarathi" name="lastNameMarathi" type="text" value={formik.values.lastNameMarathi ?? ""} onChange={(e) => handleTranslationChange(e, "lastName", "lastNameMarathi")} onBlur={formik.handleBlur} />
                             </div>
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Mobile Number" htmlFor="mobileNo" required />
@@ -829,25 +831,25 @@ const FrmStep0 = () => {
                                 <Label text="Address" htmlFor="address" required />
 
                                 <span className="text-center">:</span>
-                                <Input id="address" name="address" type="text" value={formik.values.address ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="address" name="address" type="text" value={formik.values.address ?? ""} onChange={(e) => handleTranslationChange(e, "address", "addressMarathi")} onBlur={formik.handleBlur} />
                             </div>
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Address (Marathi)" htmlFor="addressMarathi" required />
 
                                 <span className="text-center">:</span>
-                                <Input id="addressMarathi" name="addressMarathi" type="text" value={formik.values.addressMarathi ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="addressMarathi" name="addressMarathi" type="text" value={formik.values.addressMarathi ?? ""} onChange={(e) => handleTranslationChange(e, "address", "addressMarathi")} onBlur={formik.handleBlur} />
                             </div>
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Purpose" htmlFor="purpose" required />
 
                                 <span className="text-center">:</span>
-                                <Input id="purpose" name="purpose" type="text" value={formik.values.purpose ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="purpose" name="purpose" type="text" value={formik.values.purpose ?? ""} onChange={(e) => handleTranslationChange(e, "purpose", "purposeMarathi")} onBlur={formik.handleBlur} />
                             </div>
                             <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
                                 <Label text="Purpose (Marathi)" htmlFor="purposeMarathi" required />
 
                                 <span className="text-center">:</span>
-                                <Input id="purposeMarathi" name="purposeMarathi" type="text" value={formik.values.purposeMarathi ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} />
+                                <Input id="purposeMarathi" name="purposeMarathi" type="text" value={formik.values.purposeMarathi ?? ""} onChange={(e) => handleTranslationChange(e, "purpose", "purposeMarathi")} onBlur={formik.handleBlur} />
                             </div>
 
                             {showPropertyNo && <div className="grid grid-cols-[8rem_0.75rem_minmax(0,1fr)] items-center gap-2 min-w-0">
@@ -1069,7 +1071,7 @@ const FrmStep0 = () => {
 
                                     <span className="text-center">:</span>
                                     {/* <Input id="bndDate" name="bndDate" type="date" value={formik.values.bndDate ?? ""} onChange={formik.handleChange} onBlur={formik.handleBlur} /> */}
-                                     <DatePicker
+                                    <DatePicker
                                         id="bndDate"
                                         value={formik.values.bndDate ? new Date(formik.values.bndDate) : undefined}
                                         onChange={(date) => formik.setFieldValue("bndDate", date)}

@@ -380,7 +380,7 @@ async function employeeLoginService({ corpId = 10001, userId, password }) {
 
   const strInfo = String(result?.strInfo || "");
   const values = strInfo.split("$");
-  console.log({values})
+  console.log({ values })
   // if (values.length < 9) {
   //   throw new AppError("Invalid employee information received from login procedure.", 500);
   // }
@@ -432,6 +432,44 @@ async function employeeLoginService({ corpId = 10001, userId, password }) {
   };
 }
 
+const translateTextService = async ({ text, source, target }) => {
+  if (typeof text !== "string" || !text.trim()) {
+    return {
+      success: false,
+      message: "Text is required",
+    };
+  }
+
+  if (text.length > 5000) {
+    return {
+      success: false,
+      message: "Text cannot exceed 5000 characters",
+    };
+  }
+
+  if (!["en", "mr"].includes(source) || !["en", "mr"].includes(target)) {
+    return {
+      success: false,
+      message: "Invalid source or target language",
+    };
+  }
+
+  if (source === target || /^\d+$/.test(text.trim())) {
+    return {
+      success: true,
+      data: {
+        translatedText: text.trim(),
+      },
+    };
+  }
+
+  const translatedText = await repo.translateTextRepo({ text: text.trim(), source, target });
+
+  return {
+    success: true,
+    data: { translatedText },
+  };
+};
 
 module.exports = {
   registerUser,
@@ -446,4 +484,5 @@ module.exports = {
   signRefreshToken,
   verifyRefreshToken,
   refreshAccessToken,
+  translateTextService
 };

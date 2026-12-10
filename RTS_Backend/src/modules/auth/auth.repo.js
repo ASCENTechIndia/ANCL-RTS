@@ -1,15 +1,16 @@
 const oracledb = require("oracledb");
+const axios = require("axios");
 const { getConnectionTMC } = require("../../config/db");
 const { encryptPassword } = require("../../libs/encryption");
 
 async function registerUser({ userId, orgId, name, email, mobile, dob, password, confirmPassword, ipAddress, source, propNo }) {
-    const conn = await getConnectionTMC();
+  const conn = await getConnectionTMC();
 
-    try {
-        const normalizedIpAddress = typeof ipAddress === "string" && ipAddress.trim() ? ipAddress.trim() : "127.0.0.1";
+  try {
+    const normalizedIpAddress = typeof ipAddress === "string" && ipAddress.trim() ? ipAddress.trim() : "127.0.0.1";
 
-        const result = await conn.execute(
-            `BEGIN
+    const result = await conn.execute(
+      `BEGIN
                 aorts_onlineregister_ins(
                     :in_UserId,
                     :in_OrgId,
@@ -26,38 +27,38 @@ async function registerUser({ userId, orgId, name, email, mobile, dob, password,
                     :out_ErrorMsg
                 );
             END;`,
-            {
-                in_UserId: String(userId),
-                in_OrgId: Number(orgId),
-                in_Name: String(name),
-                in_Email: String(email),
-                in_Mobile: Number(mobile),
-                in_Dob: dob,
-                in_password: String(password),
-                in_cpassword: String(confirmPassword),
-                in_ipaddr: normalizedIpAddress,
-                in_source: String(source || "WEB"),
-                in_propno: propNo ? String(propNo) : null,
-                out_ErrorCode: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER},
-                out_ErrorMsg: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 4000}
-            },
-            {
-                autoCommit: true
-            }
-        );
+      {
+        in_UserId: String(userId),
+        in_OrgId: Number(orgId),
+        in_Name: String(name),
+        in_Email: String(email),
+        in_Mobile: Number(mobile),
+        in_Dob: dob,
+        in_password: String(password),
+        in_cpassword: String(confirmPassword),
+        in_ipaddr: normalizedIpAddress,
+        in_source: String(source || "WEB"),
+        in_propno: propNo ? String(propNo) : null,
+        out_ErrorCode: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+        out_ErrorMsg: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 4000 }
+      },
+      {
+        autoCommit: true
+      }
+    );
 
-        console.log({
-            errorCode: result.outBinds.out_ErrorCode,
-            errorMsg: result.outBinds.out_ErrorMsg
-        });
+    console.log({
+      errorCode: result.outBinds.out_ErrorCode,
+      errorMsg: result.outBinds.out_ErrorMsg
+    });
 
-        return {
-            errorCode: result.outBinds.out_ErrorCode,
-            errorMsg: result.outBinds.out_ErrorMsg
-        };
-    } finally {
-        await conn.close();
-    }
+    return {
+      errorCode: result.outBinds.out_ErrorCode,
+      errorMsg: result.outBinds.out_ErrorMsg
+    };
+  } finally {
+    await conn.close();
+  }
 }
 
 async function loginByProcedure({ corpId, mobile, password, ulbId, logflag }) {
@@ -333,35 +334,35 @@ async function loginWithOtpProcedure({ userId, ulbId, mobileNumber, otp }) {
 }
 
 async function getForgotPasswordDetails({ mobile }) {
-    const conn = await getConnectionTMC();
+  const conn = await getConnectionTMC();
 
-    try {
-        const result = await conn.execute(
-            `SELECT
+  try {
+    const result = await conn.execute(
+      `SELECT
                 var_onlinereg_email AS email,
                 var_onlinereg_pass AS pass
              FROM aorts_onlineregister_mas
              WHERE num_onlinereg_mobile = :mobile`,
-            {
-                mobile: Number(mobile)
-            },
-            {
-                outFormat: oracledb.OUT_FORMAT_OBJECT
-            }
-        );
+      {
+        mobile: Number(mobile)
+      },
+      {
+        outFormat: oracledb.OUT_FORMAT_OBJECT
+      }
+    );
 
-        return result.rows?.[0] || null;
-    } finally {
-        await conn.close();
-    }
+    return result.rows?.[0] || null;
+  } finally {
+    await conn.close();
+  }
 }
 
 async function changePassword({ corpId, oldPassword, newPassword, userId, mode }) {
-    const conn = await getConnectionTMC();
+  const conn = await getConnectionTMC();
 
-    try {
-        const result = await conn.execute(
-            `BEGIN
+  try {
+    const result = await conn.execute(
+      `BEGIN
                 aorts_onlchangepassword_ins(
                     :in_Corpid,
                     :in_OldPassword,
@@ -372,34 +373,34 @@ async function changePassword({ corpId, oldPassword, newPassword, userId, mode }
                     :out_ErrorMsg
                 );
             END;`,
-            {
-                in_Corpid: Number(corpId),
-                in_OldPassword: oldPassword,
-                in_NewPassword: newPassword,
-                in_UserId: userId,
-                in_Mode: Number(mode),
-                out_ErrorCode: {
-                    dir: oracledb.BIND_OUT,
-                    type: oracledb.NUMBER
-                },
-                out_ErrorMsg: {
-                    dir: oracledb.BIND_OUT,
-                    type: oracledb.STRING,
-                    maxSize: 4000
-                }
-            },
-            {
-                autoCommit: true
-            }
-        );
+      {
+        in_Corpid: Number(corpId),
+        in_OldPassword: oldPassword,
+        in_NewPassword: newPassword,
+        in_UserId: userId,
+        in_Mode: Number(mode),
+        out_ErrorCode: {
+          dir: oracledb.BIND_OUT,
+          type: oracledb.NUMBER
+        },
+        out_ErrorMsg: {
+          dir: oracledb.BIND_OUT,
+          type: oracledb.STRING,
+          maxSize: 4000
+        }
+      },
+      {
+        autoCommit: true
+      }
+    );
 
-        return {
-            errorCode: result.outBinds.out_ErrorCode,
-            errorMsg: result.outBinds.out_ErrorMsg
-        };
-    } finally {
-        await conn.close();
-    }
+    return {
+      errorCode: result.outBinds.out_ErrorCode,
+      errorMsg: result.outBinds.out_ErrorMsg
+    };
+  } finally {
+    await conn.close();
+  }
 }
 
 async function getCitizenDetailsByMobile({ mobile }) {
@@ -434,7 +435,7 @@ async function employeeLoginRepo({ corpId = 10001, userId, password }) {
   let connection;
 
   const encrytptPassword = encryptPassword(password)
-  console.log({encrytptPassword})
+  console.log({ encrytptPassword })
   try {
     connection = await getConnectionTMC();
     const result = await connection.execute(
@@ -486,6 +487,23 @@ async function employeeLoginRepo({ corpId = 10001, userId, password }) {
   }
 }
 
+const translateTextRepo = async ({ text, source, target }) => {
+  const apiKey = process.env.GOOGLE_TRANSLATE_API_KEY;
+
+  if (!apiKey) {
+    throw new Error("Google Translation API key is not configured");
+  }
+
+  const response = await axios.post(`${process.env.GOOGLE_TRANSLATE_URI}`, { q: text, source, target, format: "text" }, { params: { key: apiKey }, timeout: 15000 });
+
+  const translatedText = response.data?.data?.translations?.[0]?.translatedText;
+
+  if (typeof translatedText !== "string") {
+    throw new Error("Invalid response from Google Translation API");
+  }
+  return translatedText;
+};
+
 module.exports = {
   registerUser,
   loginByProcedure,
@@ -495,4 +513,5 @@ module.exports = {
   changePassword,
   getCitizenDetailsByMobile,
   employeeLoginRepo,
+  translateTextRepo
 };
