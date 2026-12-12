@@ -75,6 +75,7 @@ app.use("/api/FrmNewTaxAssesment", require("./modules/Property/FrmNewTaxAssesmen
 app.use("/api/FrmPropertyAppel", require("./modules/Property/FrmPropertyAppel/FrmPropertyAppel.route"));
 app.use("/api/FrmAfterTransactionTMC", require("./modules/Property/FrmAfterTransactionTMC/FrmAfterTransactionTMC.routes"));
 app.use("/api/FrmNewTaxRecoveryReg", require("./modules/Property/FrmNewTaxRecoveryReg/FrmNewTaxRecoveryReg.routes"));
+app.use("/api/FrmPropTransAppEntryMst", require("./modules/Property/FrmPropTransAppEntryMst/FrmPropTransAppEntryMst.routes"));
 
 //Water module
 app.use("/api/watermodule", require("./modules/WaterModule/WaterBillCopy/Stepnew.route"));
