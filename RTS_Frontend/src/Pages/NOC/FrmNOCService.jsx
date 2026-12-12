@@ -20,6 +20,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import config from "@/utils/config";
 import {
+  nocForMandapStallValidationSchema,
   toursAndTravelsValidationSchema,
   validateDynamicFields,
   documentValidationSchema,
@@ -336,6 +337,7 @@ const FrmNOCService = () => {
           return;
         }
 
+        
 
       const dynamicErrors = validateDynamicFields(values, visibleFieldIds);
       const firstDynamicKey = Object.keys(dynamicErrors)[0];

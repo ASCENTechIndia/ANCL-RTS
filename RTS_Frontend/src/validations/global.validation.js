@@ -1322,6 +1322,28 @@ export const validateDynamicFields = (values, visibleFieldIds) => {
     }
   });
 
+  const fromVisible = visibleFieldIds.has(11);
+  const toVisible = visibleFieldIds.has(12);
+
+  if (fromVisible && toVisible) {
+    const from = values.permitFromDate;
+    const to = values.permitToDate;
+
+    const isValidDate = (d) => d instanceof Date && !isNaN(d.getTime());
+
+    if (isValidDate(from) && isValidDate(to)) {
+      const f = new Date(from);
+      const t = new Date(to);
+      f.setHours(0, 0, 0, 0);
+      t.setHours(0, 0, 0, 0);
+
+      if (f > t) {
+        errors.permitFromDate =
+          "परवानगी या दिनांकापासून cannot be greater than परवानगी या दिनांकापर्यंत";
+      }
+    }
+  }
+
   return errors;
 };
 
@@ -1431,7 +1453,7 @@ export const nocForMandapStallValidationSchema = z
         500,
         "Business Description cannot exceed 500 characters",
       ),
-
+    
     permissionFromDate: z
       .union([
         z.date(),
@@ -1708,10 +1730,10 @@ export const nocForMandapStallValidationSchema = z
       fromDate.setHours(0, 0, 0, 0);
       toDate.setHours(0, 0, 0, 0);
 
-      if (toDate < fromDate) {
+      if (fromDate > toDate) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ["permissionToDate"],
+          path: ["permissionFromDate"],
           message:
             "Permission To Date cannot be earlier than Permission From Date",
         });

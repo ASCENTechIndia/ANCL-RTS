@@ -165,6 +165,56 @@ const ApplicantDetails = ({ isMinimalService = false }) => {
 
       <CardContent className="p-4 sm:p-6 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div className="sm:w-32 shrink-0 flex justify-between items-center">
+              <Label required text="Zone" />
+              <span>:</span>
+            </div>
+
+            {/* <Select
+              value={values.zoneId || ""}
+              onValueChange={(value) =>
+                setFieldValue("zoneId", value)
+              }
+            >
+              <SelectTrigger className="w-full h-9">
+                <SelectValue placeholder="-- Select Zone --" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {zoneList.map((zone) => (
+                  <SelectItem
+                    key={zone.WARDID}
+                    value={String(zone.WARDID)}
+                  >
+                    {zone.WARDNAME}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select> */}
+            <Select
+              value={String(values.zoneId || "")}
+              onValueChange={(value) => setFieldValue("zoneId", value)}
+            >
+              <SelectTrigger className="w-full h-9">
+                <SelectValue placeholder="-- Select Zone --" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {zoneList.map((zone) => (
+                  <SelectItem
+                    key={zone.WARDID}
+                    value={String(zone.WARDID)}
+                  >
+                    {zone.WARDNAME}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
               <div className="sm:w-32 shrink-0 flex justify-between items-center">
@@ -417,53 +467,7 @@ const ApplicantDetails = ({ isMinimalService = false }) => {
                 className="w-full h-9"
               />
             </div>
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <div className="sm:w-32 shrink-0 flex justify-between items-center">
-              <Label required text="Zone" />
-              <span>:</span>
-            </div>
-
-            {/* <Select
-              value={values.zoneId || ""}
-              onValueChange={(value) =>
-                setFieldValue("zoneId", value)
-              }
-            >
-              <SelectTrigger className="w-full h-9">
-                <SelectValue placeholder="-- Select Zone --" />
-              </SelectTrigger>
-
-              <SelectContent>
-                {zoneList.map((zone) => (
-                  <SelectItem
-                    key={zone.WARDID}
-                    value={String(zone.WARDID)}
-                  >
-                    {zone.WARDNAME}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select> */}
-            <Select
-              value={String(values.zoneId || "")}
-              onValueChange={(value) => setFieldValue("zoneId", value)}
-            >
-              <SelectTrigger className="w-full h-9">
-                <SelectValue placeholder="-- Select Zone --" />
-              </SelectTrigger>
-
-              <SelectContent>
-                {zoneList.map((zone) => (
-                  <SelectItem
-                    key={zone.WARDID}
-                    value={String(zone.WARDID)}
-                  >
-                    {zone.WARDNAME}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          
         </div>
       </CardContent>
     </Card>

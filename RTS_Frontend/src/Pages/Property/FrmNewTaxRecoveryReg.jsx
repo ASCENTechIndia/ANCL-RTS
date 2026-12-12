@@ -19,6 +19,7 @@ import axios from "axios";
 import { useAuth } from "@/context/AuthContext";
 import config from "@/utils/config";
 import { z } from "zod";
+import useBilingualTranslation from "@/utils/useBilingualTranslation";
 
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -638,7 +639,11 @@ const FrmNewTaxRecoveryReg = () => {
 
   return (
     <Formik initialValues={initialValues} onSubmit={handleSubmit} enableReinitialize>
-      {({ values, handleChange, setFieldValue }) => {
+      
+      {(formik) => {
+        const { values, handleChange, setFieldValue } = formik;
+        const { handleTranslationChange } = useBilingualTranslation(formik);
+
         useEffect(() => {
           fetchUserMobile().then((m) => {
             if (m) setFieldValue("mobileNo", String(m));
@@ -828,8 +833,10 @@ const FrmNewTaxRecoveryReg = () => {
                         <Input 
                           name="firstName" 
                           value={values.firstName}
-                          onChange={handleChange}
-                          onBlur={() => handleTranslateBlur("firstName", "firstNameM")}
+                          // onChange={handleChange}
+                          // onBlur={() => handleTranslateBlur("firstName", "firstNameM")}
+                          onChange={(e) => handleTranslationChange(e, "firstName", "firstNameM")}
+                          onBlur={formik.handleBlur}
                           className="h-9" 
                         />
                       </div>
@@ -841,8 +848,10 @@ const FrmNewTaxRecoveryReg = () => {
                         <Input 
                           name="middleName" 
                           value={values.middleName}
-                          onChange={handleChange}
-                          onBlur={() => handleTranslateBlur("middleName", "middleNameM")}
+                          // onChange={handleChange}
+                          // onBlur={() => handleTranslateBlur("middleName", "middleNameM")}
+                          onChange={(e) => handleTranslationChange(e, "middleName", "middleNameM")}
+                          onBlur={formik.handleBlur}
                           className="h-9" />
                       </div>
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -853,8 +862,10 @@ const FrmNewTaxRecoveryReg = () => {
                         <Input 
                           name="lastName" 
                           value={values.lastName}
-                          onChange={handleChange}
-                          onBlur={() => handleTranslateBlur("lastName", "lastNameM")}
+                          // onChange={handleChange}
+                          // onBlur={() => handleTranslateBlur("lastName", "lastNameM")}
+                          onChange={(e) => handleTranslationChange(e, "lastName", "lastNameM")}
+                          onBlur={formik.handleBlur}
                           className="h-9" 
                         />
                       </div>
@@ -870,7 +881,9 @@ const FrmNewTaxRecoveryReg = () => {
                           <Input 
                             name="firstNameM" 
                             value={values.firstNameM} 
-                            onChange={handleChange} 
+                            // onChange={handleChange} 
+                            onChange={(e) => handleTranslationChange(e, "firstName", "firstNameM")}
+                            onBlur={formik.handleBlur}
                             className="h-9" 
                           />
                         </div>
@@ -882,7 +895,9 @@ const FrmNewTaxRecoveryReg = () => {
                           <Input 
                             name="middleNameM" 
                             value={values.middleNameM} 
-                            onChange={handleChange} 
+                            // onChange={handleChange} 
+                            onChange={(e) => handleTranslationChange(e, "middleName", "middleNameM")}
+                            onBlur={formik.handleBlur}
                             className="h-9" 
                           />
                         </div>
@@ -894,7 +909,9 @@ const FrmNewTaxRecoveryReg = () => {
                           <Input 
                             name="lastNameM" 
                             value={values.lastNameM} 
-                            onChange={handleChange} 
+                            // onChange={handleChange} 
+                            onChange={(e) => handleTranslationChange(e, "lastName", "lastNameM")}
+                            onBlur={formik.handleBlur}
                             className="h-9" 
                           />
                         </div>
@@ -942,8 +959,10 @@ const FrmNewTaxRecoveryReg = () => {
                           <span>:</span>
                         </div>
                         <Input name="address" value={values.address}
-                          onChange={handleChange}
-                          onBlur={() => handleTranslateBlur("address", "addressM")}
+                          // onChange={handleChange}
+                          // onBlur={() => handleTranslateBlur("address", "addressM")}
+                          onChange={(e) => handleTranslationChange(e, "address", "addressM")}
+                          onBlur={formik.handleBlur}
                           className="h-9" maxLength={1000} />
                       </div>
                       {!isPropCertService && (
@@ -952,7 +971,12 @@ const FrmNewTaxRecoveryReg = () => {
                             <Label required text="पत्ता(मराठी)" />
                             <span>:</span>
                           </div>
-                          <Input name="addressM" value={values.addressM} onChange={handleChange}
+                          <Input 
+                            name="addressM" 
+                            value={values.addressM} 
+                            // onChange={handleChange}
+                            onChange={(e) => handleTranslationChange(e, "address", "addressM")}
+                            onBlur={formik.handleBlur}
                             className="h-9" maxLength={1000} />
                         </div>
                       )}
@@ -965,7 +989,10 @@ const FrmNewTaxRecoveryReg = () => {
                             <Label required text="पृष्ठभागाचा प्रकार" />
                             <span>:</span>
                           </div>
-                          <Select value={values.wtSewerageType} onValueChange={(v) => setFieldValue("wtSewerageType", v)}>
+                          <Select 
+                            value={values.wtSewerageType} 
+                            onValueChange={(v) => setFieldValue("wtSewerageType", v)}>
+                              
                             <SelectTrigger className="w-full h-9">
                               <SelectValue placeholder="-- Select --" />
                             </SelectTrigger>
@@ -988,8 +1015,13 @@ const FrmNewTaxRecoveryReg = () => {
                             <Label required text="Purpose" />
                             <span>:</span>
                           </div>
-                          <Input name="purpose" value={values.purpose} onChange={handleChange}
-                            onBlur={() => handleTranslateBlur("purpose", "purposeM")}
+                          <Input 
+                            name="purpose" 
+                            value={values.purpose} 
+                            // onChange={handleChange}
+                            // onBlur={() => handleTranslateBlur("purpose", "purposeM")}
+                            onChange={(e) => handleTranslationChange(e, "purpose", "purposeM")}
+                            onBlur={formik.handleBlur}
                             className="h-9" maxLength={500} />
                         </div>
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -997,7 +1029,12 @@ const FrmNewTaxRecoveryReg = () => {
                             <Label required text="उद्देश(मराठी)" />
                             <span>:</span>
                           </div>
-                          <Input name="purposeM" value={values.purposeM} onChange={handleChange}
+                          <Input 
+                            name="purposeM" 
+                            value={values.purposeM} 
+                            // onChange={handleChange}
+                            onChange={(e) => handleTranslationChange(e, "purpose", "purposeM")}
+                            onBlur={formik.handleBlur}
                             className="h-9" maxLength={500} />
                         </div>
                       </div>
