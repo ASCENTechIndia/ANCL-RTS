@@ -22,6 +22,7 @@ import ShadCNTable from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import config from "@/utils/config";
+import useBilingualTranslation from "@/utils/useBilingualTranslation";
 import {
   marriageRegistrationSchema,
   documentGridValidationSchema,
@@ -799,7 +800,10 @@ function FrmMarriageRgstn() {
               validateOnChange={false}
               validateOnBlur={false}
             >
-              {({ values, setFieldValue, isSubmitting }) => {
+              {/* {({ values, setFieldValue, isSubmitting }) => { */}
+              {(formik) => {
+                const { values, setFieldValue, isSubmitting } = formik;
+                const { handleTranslationChange } = useBilingualTranslation(formik);
               
                 useEffect(() => {
                   const fetchDocumentDefinitions = async () => {
@@ -872,6 +876,7 @@ function FrmMarriageRgstn() {
                             values={values.application}
                             setFieldValue={setFieldValue}
                             zoneOptions={getZoneOptions()}
+                            handleTranslationChange={handleTranslationChange}
                           />
                         </TabsContent>
 
@@ -945,6 +950,7 @@ function FrmMarriageRgstn() {
                                   disabilityOptions={disabilityOptions}
                                   marriageDate={values.application.marriageDate}
                                   calculateAgeFromAPI={calculateAgeFromAPI}
+                                  handleTranslationChange={handleTranslationChange}
                                 />
                               </TabsContent>
                             );
@@ -979,7 +985,7 @@ function FrmMarriageRgstn() {
   );
 }
 
-function ApplicationTab({ values, setFieldValue, zoneOptions }) {
+function ApplicationTab({ values, setFieldValue, zoneOptions, handleTranslationChange }) {
 
   const handleDocumentChange = (index, field, value) => {
     const docs = [...(values.documents || [])];
@@ -1155,9 +1161,17 @@ function ApplicationTab({ values, setFieldValue, zoneOptions }) {
             <span>:</span>
           </div>
           <Textarea
+            name="application.marriagePlaceEnglish"      
             value={values.marriagePlaceEnglish || ""}
             placeholder="Marriage Place English"
-            onChange={(e) => setFieldValue("application.marriagePlaceEnglish", e.target.value)}
+            // onChange={(e) => setFieldValue("application.marriagePlaceEnglish", e.target.value)}
+            onChange={(e) =>
+              handleTranslationChange(
+                e,
+                "application.marriagePlaceEnglish",
+                "application.marriagePlaceMarathi"
+              )
+            }
             className="min-h-[76px]"
           />
         </div>
@@ -1168,10 +1182,18 @@ function ApplicationTab({ values, setFieldValue, zoneOptions }) {
             <span>:</span>
           </div>
           <Textarea
+            name="application.marriagePlaceMarathi"  
             value={values.marriagePlaceMarathi || ""}
             placeholder="Marriage Place Marathi"
+            // onChange={(e) =>
+            //   setFieldValue("application.marriagePlaceMarathi", e.target.value)
+            // }
             onChange={(e) =>
-              setFieldValue("application.marriagePlaceMarathi", e.target.value)
+              handleTranslationChange(
+                e,
+                "application.marriagePlaceEnglish",
+                "application.marriagePlaceMarathi"
+              )
             }
             className="min-h-[76px]"
           />
@@ -1214,7 +1236,8 @@ function PersonTab({
   relationOptions,
   disabilityOptions,
   marriageDate,
-  calculateAgeFromAPI
+  calculateAgeFromAPI,
+  handleTranslationChange
 }) {
   const showMarriageFields = isHusband || isWife;
 
@@ -1297,9 +1320,17 @@ function PersonTab({
             <span>:</span>
           </div>
           <Input
+            name={`${type}.englishFirstName`}   
             value={values.englishFirstName || ""}
             placeholder="First Name in English"
-            onChange={(e) => setFieldValue("englishFirstName", e.target.value)}
+            // onChange={(e) => setFieldValue("englishFirstName", e.target.value)}
+            onChange={(e) =>
+              handleTranslationChange(
+                e,
+                `${type}.englishFirstName`,
+                `${type}.marathiFirstName`
+              )
+            }
             className="w-full h-9"
           />
         </div>
@@ -1310,9 +1341,17 @@ function PersonTab({
             <span>:</span>
           </div>
           <Input
+            name={`${type}.englishMiddleName`}
             value={values.englishMiddleName || ""}
             placeholder="Middle Name in English"
-            onChange={(e) => setFieldValue("englishMiddleName", e.target.value)}
+            // onChange={(e) => setFieldValue("englishMiddleName", e.target.value)}
+            onChange={(e) =>
+              handleTranslationChange(
+                e,
+                `${type}.englishMiddleName`,
+                `${type}.marathiMiddleName`
+              )
+            }
             className="w-full h-9"
           />
         </div>
@@ -1323,9 +1362,17 @@ function PersonTab({
             <span>:</span>
           </div>
           <Input
+            name={`${type}.englishLastName`}
             value={values.englishLastName || ""}
             placeholder="Last Name in English"
-            onChange={(e) => setFieldValue("englishLastName", e.target.value)}
+            // onChange={(e) => setFieldValue("englishLastName", e.target.value)}
+            onChange={(e) =>
+              handleTranslationChange(
+                e,
+                `${type}.englishLastName`,
+                `${type}.marathiLastName`
+              )
+            }
             className="w-full h-9"
           />
         </div>
@@ -1336,9 +1383,17 @@ function PersonTab({
             <span>:</span>
           </div>
           <Input
+            name={`${type}.marathiFirstName`}      
             value={values.marathiFirstName || ""}
             placeholder="First Name in Marathi"
-            onChange={(e) => setFieldValue("marathiFirstName", e.target.value)}
+            // onChange={(e) => setFieldValue("marathiFirstName", e.target.value)}
+             onChange={(e) =>
+              handleTranslationChange(
+                e,
+                `${type}.englishFirstName`,
+                `${type}.marathiFirstName`
+              )
+            }
             className="w-full h-9"
           />
         </div>
@@ -1349,9 +1404,17 @@ function PersonTab({
             <span>:</span>
           </div>
           <Input
+            name={`${type}.marathiMiddleName`}
             value={values.marathiMiddleName || ""}
             placeholder="Middle Name in Marathi"
-            onChange={(e) => setFieldValue("marathiMiddleName", e.target.value)}
+            // onChange={(e) => setFieldValue("marathiMiddleName", e.target.value)}
+            onChange={(e) =>
+              handleTranslationChange(
+                e,
+                `${type}.englishMiddleName`,
+                `${type}.marathiMiddleName`
+              )
+            }
             className="w-full h-9"
           />
         </div>
@@ -1362,9 +1425,17 @@ function PersonTab({
             <span>:</span>
           </div>
           <Input
+            name={`${type}.marathiLastName`}
             value={values.marathiLastName || ""}
             placeholder="Last Name in Marathi"
-            onChange={(e) => setFieldValue("marathiLastName", e.target.value)}
+            // onChange={(e) => setFieldValue("marathiLastName", e.target.value)}
+            onChange={(e) =>
+              handleTranslationChange(
+                e,
+                `${type}.englishLastName`,
+                `${type}.marathiLastName`
+              )
+            }
             className="w-full h-9"
           />
         </div>
@@ -1419,10 +1490,18 @@ function PersonTab({
                 <span>:</span>
               </div>
               <Textarea
+                name={`${type}.englishAddress`}
                 value={values.englishAddress || ""}
                 placeholder="Address in English"
+                // onChange={(e) =>
+                //   setFieldValue("englishAddress", e.target.value)
+                // }
                 onChange={(e) =>
-                  setFieldValue("englishAddress", e.target.value)
+                  handleTranslationChange(
+                    e,
+                    `${type}.englishAddress`,
+                    `${type}.marathiAddress`
+                  )
                 }
                 className="min-h-[76px]"
               />
@@ -1434,10 +1513,18 @@ function PersonTab({
                 <span>:</span>
               </div>
               <Textarea
+                name={`${type}.marathiAddress`}
                 value={values.marathiAddress || ""}
                 placeholder="Address in Marathi"
+                // onChange={(e) =>
+                //   setFieldValue("marathiAddress", e.target.value)
+                // }
                 onChange={(e) =>
-                  setFieldValue("marathiAddress", e.target.value)
+                  handleTranslationChange(
+                    e,
+                    `${type}.englishAddress`,
+                    `${type}.marathiAddress`
+                  )
                 }
                 className="min-h-[76px]"
               />
@@ -1766,10 +1853,18 @@ function PersonTab({
                 <span>:</span>
               </div>
               <Textarea
+                name={`${type}.englishAddress`}
                 value={values.englishAddress || ""}
                 placeholder="Address in English"
+                // onChange={(e) =>
+                //   setFieldValue("englishAddress", e.target.value)
+                // }
                 onChange={(e) =>
-                  setFieldValue("englishAddress", e.target.value)
+                  handleTranslationChange(
+                    e,
+                    `${type}.englishAddress`,
+                    `${type}.marathiAddress`
+                  )
                 }
                 className="min-h-[76px]"
               />
@@ -1781,10 +1876,18 @@ function PersonTab({
                 <span>:</span>
               </div>
               <Textarea
+                name={`${type}.marathiAddress`}
                 value={values.marathiAddress || ""}
                 placeholder="Address in Marathi"
+                // onChange={(e) =>
+                //   setFieldValue("marathiAddress", e.target.value)
+                // }
                 onChange={(e) =>
-                  setFieldValue("marathiAddress", e.target.value)
+                  handleTranslationChange(
+                    e,
+                    `${type}.englishAddress`,
+                    `${type}.marathiAddress`
+                  )
                 }
                 className="min-h-[76px]"
               />
