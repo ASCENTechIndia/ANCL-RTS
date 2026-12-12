@@ -632,29 +632,70 @@ const FrmTrackApplication = () => {
     }
   }, [searchTerm, applications]);
 
+const resolvePdfPreviewRoute = (serviceId, deptId) => {
+  const sid = Number(serviceId);
+  const did = Number(deptId);
 
+  switch (did) {
+    // ── PWD ──
+    case 26:
+      return {
+        apiUrl: "/api/FrmRoadCutting/generate-roadcutting-pdf",
+        label:
+          sid === 474
+            ? "Permission for Underground Cable "
+            : sid === 475
+            ? "Road Cutting Permission"
+            : "Road Cutting",
+      };
+
+    // ── Birth / Death department ──
+    case 1:
+      return {
+        apiUrl: "/api/FrmTrackApplication/generateBirthDeathApplicationPDF",
+        label: 
+          sid === 14
+            ? "Birth Certificate"
+            : sid === 15
+            ? "Death Certificate"
+            : "Death Certificate",
+      };
+
+    // ── NOC department ──
+    case 290:
+      return {
+        apiUrl: "/api/FrmToursTravels/generate-noc-pdf",
+        label: "NOC",
+      };
+
+    // ── Safety net: unknown dept  ──
+    default:
+      return {
+        apiUrl: "/api/FrmToursTravels/generate-noc-pdf",
+        label: "NOC",
+      };
+  }
+};
 
 
 const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
   try {
-    const isBirthDeathDepartment = Number(deptId) === 1;
+    const numericServiceId = Number(serviceId);
+    const numericDeptId = Number(deptId);
 
-    const apiUrl = isBirthDeathDepartment
-      ? `${BASE_URL}/api/FrmTrackApplication/generateBirthDeathApplicationPDF`
-      : `${BASE_URL}/api/FrmToursTravels/generate-noc-pdf`;
+    const { apiUrl: routePath, label: documentLabel } =
+      resolvePdfPreviewRoute(numericServiceId, numericDeptId);
 
-    const departmentName = isBirthDeathDepartment ? "Birth/Death" : "NOC";
+    const apiUrl = `${BASE_URL}${routePath}`;
 
     console.log("PDF API Selected:", apiUrl);
-    console.log("Department ID:", deptId);
-
+    console.log("Department ID:", numericDeptId);
+    console.log("Service ID:", numericServiceId);
     console.log("Application No:", appNo);
-    console.log("Service ID:", serviceId);
-    console.log("PDF API Selected:", apiUrl);
 
     Swal.fire({
       title: "Generating Application Preview...",
-      text: `Please wait while your ${departmentName} application PDF is being prepared.`,
+      text: `Please wait while your ${documentLabel} application PDF is being prepared.`,
       allowOutsideClick: false,
       showConfirmButton: false,
       didOpen: () => {
@@ -666,7 +707,7 @@ const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
       apiUrl,
       {
         appNo: String(appNo),
-        serviceId: Number(serviceId),
+        serviceId: numericServiceId,
         ulbId: Number(ulbId),
       },
       {
@@ -680,11 +721,15 @@ const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
 
     const result = response?.data?.data;
 
-    if (response?.data?.ok && result?.success && result?.pdfUrl) {
+    if (
+      (response?.data?.ok || response?.data?.success) &&
+      result?.success &&
+      result?.pdfUrl
+    ) {
       window.open(result.pdfUrl, "_blank", "noopener,noreferrer");
 
       Swal.fire({
-        text: `${departmentName} Application Preview generated successfully!`,
+        text: `${documentLabel} Application Preview generated successfully!`,
         confirmButtonColor: "#1e3a8a",
         timer: 2000,
       });
@@ -695,12 +740,11 @@ const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
     Swal.fire({
       text:
         result?.message ||
-        `Unable to generate ${departmentName} application preview.`,
+        `Unable to generate ${documentLabel} application preview.`,
       confirmButtonColor: "#1e3a8a",
     });
 
     return false;
-
   } catch (error) {
     console.error("Error generating application preview:", error);
 
@@ -723,7 +767,92 @@ const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
 };
 
 
+// const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
+//   try {
+//     const isBirthDeathDepartment = Number(deptId) === 1;
 
+//     const apiUrl = isBirthDeathDepartment
+//       ? `${BASE_URL}/api/FrmTrackApplication/generateBirthDeathApplicationPDF`
+//       : `${BASE_URL}/api/FrmToursTravels/generate-noc-pdf`;
+
+//     const departmentName = isBirthDeathDepartment ? "Birth/Death" : "NOC";
+
+//     console.log("PDF API Selected:", apiUrl);
+//     console.log("Department ID:", deptId);
+
+//     console.log("Application No:", appNo);
+//     console.log("Service ID:", serviceId);
+//     console.log("PDF API Selected:", apiUrl);
+
+//     Swal.fire({
+//       title: "Generating Application Preview...",
+//       text: `Please wait while your ${departmentName} application PDF is being prepared.`,
+//       allowOutsideClick: false,
+//       showConfirmButton: false,
+//       didOpen: () => {
+//         Swal.showLoading();
+//       },
+//     });
+
+//     const response = await axios.post(
+//       apiUrl,
+//       {
+//         appNo: String(appNo),
+//         serviceId: Number(serviceId),
+//         ulbId: Number(ulbId),
+//       },
+//       {
+//         headers: {
+//           Authorization: `Bearer ${token || localStorage.getItem("token")}`,
+//         },
+//       }
+//     );
+
+//     Swal.close();
+
+//     const result = response?.data?.data;
+
+//     if (response?.data?.ok && result?.success && result?.pdfUrl) {
+//       window.open(result.pdfUrl, "_blank", "noopener,noreferrer");
+
+//       Swal.fire({
+//         text: `${departmentName} Application Preview generated successfully!`,
+//         confirmButtonColor: "#1e3a8a",
+//         timer: 2000,
+//       });
+
+//       return true;
+//     }
+
+//     Swal.fire({
+//       text:
+//         result?.message ||
+//         `Unable to generate ${departmentName} application preview.`,
+//       confirmButtonColor: "#1e3a8a",
+//     });
+
+//     return false;
+
+//   } catch (error) {
+//     console.error("Error generating application preview:", error);
+
+//     Swal.close();
+
+//     const errorMessage =
+//       error?.response?.data?.message ||
+//       error?.response?.data?.error ||
+//       error?.response?.data?.data?.message ||
+//       error?.message ||
+//       "Unable to generate application preview.";
+
+//     Swal.fire({
+//       text: errorMessage,
+//       confirmButtonColor: "#1e3a8a",
+//     });
+
+//     return false;
+//   }
+// };
 
   const handleSelectApplication = async (app) => {
     setSelectedApp(app);

@@ -117,10 +117,39 @@ errCode: result.errCode,
 };
 };
 
+
+// =========================================================
+// GET ROAD CUTTING APPLICATION BY APPL NO
+// =========================================================
+async function getRoadCuttingApplicationByApplNoService(applNo) {
+    if (!applNo) {
+        throw new Error("Application Number is required");
+    }
+
+    const data = await repo.getRoadCuttingApplicationByApplNoRepo(
+        applNo
+    );
+
+    if (!data || data.length === 0) {
+        return {
+            success: false,
+            message: "No application data found",
+            data: [],
+        };
+    }
+
+    return {
+        success: true,
+        count: data.length,
+        data,
+    };
+}
+
 module.exports = {
 getRoadTypeListService,
 getWardListService,
 getRoadCuttingTypeListService,
 getPrabhagSamitiListService,
 saveRoadCuttingService,
+getRoadCuttingApplicationByApplNoService,
 };
