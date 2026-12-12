@@ -112,10 +112,32 @@ const getRoadTypeDropdownService = async (payload) => {
         data
     };
 };
+async function getNocApplicationByApplNoService(applNo) {
+    if (!applNo) {
+        throw new Error("Application Number is required");
+    }
+
+    const data = await repo.getNocApplicationByApplNoRepo(applNo);
+
+    if (!data || data.length === 0) {
+        return {
+            success: false,
+            message: "No application data found",
+            data: []
+        };
+    }
+
+    return {
+        success: true,
+        count: data.length,
+        data
+    };
+}
 
 module.exports = {
   submitNOCApplicationService,
   getServiceFieldsService,
   getBusinessTypeDropdownService,
-  getRoadTypeDropdownService
+  getRoadTypeDropdownService,
+  getNocApplicationByApplNoService
 };

@@ -18,7 +18,8 @@ const getApplicationDetailsRepo = async (userId, ulbId) => {
       MOBNO,
       EMAIL,
       APLIDT,
-      APPLISTATUS
+      APPLISTATUS,
+      DEPTID
     FROM view_trackingdtl
     WHERE USERID = :userId
       AND ULBID = :ulbId
@@ -1243,6 +1244,157 @@ const getDocumentByIdRepo = async (docId) => {
   }
 };
 
+async function getBirthDeathApplicationPreviewRepo(appNo) {
+  try {
+    const sql = `
+      SELECT
+          -- Applicant details
+          A.NUM_APPL_ID,
+          A.NUM_APPL_CORPID,
+          A.NUM_APPL_ULBID,
+          A.NUM_APPL_SERVICEID,
+          A.VAR_APPL_APPNO,
+          A.VAR_APPL_APPNOTEMP,
+          COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) AS APPLICATION_NO,
+          A.VAR_APPL_USERID,
+          A.VAR_APPL_FIRSTNAME,
+          A.VAR_APPL_MFIRSTNAME,
+          A.VAR_APPL_MIDDLENAME,
+          A.VAR_APPL_MMIDDLENAME,
+          A.VAR_APPL_LASTNAME,
+          A.VAR_APPL_MLASTNAME,
+          A.VAR_APPL_MOBNO,
+          A.VAR_APPL_AADHARNO,
+          A.VAR_APPL_EMAIL,
+          A.VAR_APPL_ADDRESS,
+          A.VAR_APPL_MADDRESS,
+          A.VAR_APPL_PURPOSE,
+          A.VAR_APPL_MPURPOSE,
+
+          -- Application/property details
+          A.DAT_APPLICATION_INSDATE,
+          A.NUM_APPLICATION_ZONEID,
+          A.NUM_APPLICATION_WARDNO,
+          A.VAR_APPLICATION_PROPERTYNO,
+          A.NUM_APPLICATION_PROPERTYUSAGE,
+          A.VAR_APPLICATION_SELLERNAME,
+          A.VAR_APPLICATION_TRANSFERTOWHOM,
+          A.DAT_APPLICATION_AGREEMENTDATE,
+          A.NUM_APPLICANT_WTSEWRGTYPEID,
+          A.NUM_APPLICANT_FIRENOCPURPOSEID,
+          A.VAR_APPLICANT_REGNO,
+          A.VAR_APPLICANT_UIQUENO,
+          A.VAR_APPL_APPSOURCE,
+          A.VAR_APPL_MAHAPAY,
+          A.VAR_APPL_DELIVERYSTATUS,
+
+          -- Service details
+          S.VAR_SERVICE_SHRT_NAME,
+          S.NUM_SERVICE_DEPTID,
+
+          -- Application processing details
+          AD.NUM_APPLICATION_CORPID,
+          AD.NUM_APPLICATION_SERVICEID,
+          AD.VAR_APPLICATION_APPNO,
+          AD.VAR_APPLICATION_USERID,
+          AD.NUM_APPLICATION_NOOFCOPY,
+          AD.NUM_APPLICATION_AMOUNT,
+          AD.VAR_APPLICATION_DOCUPLOADFLG,
+          AD.VAR_APPLICATION_STATUS,
+          AD.VAR_APPLIACTION_RECIEPTNO,
+          AD.VAR_APPLICATION_RECIEPTREFNO,
+          AD.DAT_APPLICATION_RECIEPTDATE,
+          AD.DAT_APPLICATION_DOWNLOADDATE,
+          AD.VAR_APPLIACTION_DOWNLOADBY,
+          AD.DAT_APPLICATION_AUTHORISEDATE,
+          AD.NUM_APPLICATION_REASONID,
+          AD.NUM_APPLICATION_APPOINTMNTID,
+          AD.DAT_APPLICATION_DELIVEREDDATE,
+          AD.VAR_APPLICATION_DELIVEREDBY,
+          AD.NUM_APPLICATION_ZONEID,
+          AD.NUM_APPLICATION_DEPTID,
+          AD.VAR_APPLICATION_ISHDCOPYREQ,
+          AD.DAT_APPLICATION_MARRIGEDATE,
+          AD.VAR_APPLICATION_DOWNCERTURL,
+          AD.VAR_APPLICATION_CORPREJREASON,
+          AD.VAR_APPLICATION_REASON,
+          AD.DAT_APPLICATION_INSDATE,
+          AD.VAR_APPLICATION_AAPLESAR_PAY,
+          AD.NUM_APPLICATION_ULBID,
+          AD.VAR_APPLICATION_CHALLANNO,
+          AD.VAR_APPLICATION_REMARK,
+
+          -- Birth/death details
+          BD.NUM_BDOTHER_ID,
+          BD.NUM_BDOTHER_SERVID,
+          BD.NUM_BDOTHER_ULBID,
+          BD.VAR_BDOTHER_APPNO,
+          BD.VAR_BDOTHER_PURPOSE,
+          BD.VAR_BDOTHER_REGNO,
+          BD.VAR_BDOTHER_NAME,
+          BD.VAR_BDOTHER_GENDER,
+          BD.DATE_BDOTHER_DATE,
+          BD.VAR_BDOTHER_MNAME,
+          BD.VAR_BDOTHER_FNAME,
+          BD.VAR_BDOTHER_CERTISSUETYPE,
+
+          -- Online tracking details
+          T.VAR_ONLTRACK_MODULE,
+          T.VAR_ONLTRACK_SERVICE,
+          T.VAR_ONLTRACK_STEPFLAG,
+          T.VAR_ONLTRACK_APPFLAG,
+          T.VAR_ONLTRACK_APPDESC,
+          T.DATE_ONLTRACK_APPINSDT,
+          T.VAR_ONLTRACK_SOURCE
+
+      FROM AORTS_APPLICANT_INFODET A
+
+      INNER JOIN AORTS_SERVICE_DEF S
+          ON S.NUM_SERVICE_SERVICEID = A.NUM_APPL_SERVICEID
+
+      LEFT JOIN AORTS_APPLICATION_DET AD
+          ON AD.VAR_APPLICATION_APPNO =
+             COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+         AND AD.NUM_APPLICATION_SERVICEID = A.NUM_APPL_SERVICEID
+         AND AD.NUM_APPLICATION_ULBID = A.NUM_APPL_ULBID
+
+      LEFT JOIN AORTS_BDOTHER_MAS BD
+          ON BD.VAR_BDOTHER_APPNO =
+             COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+         AND BD.NUM_BDOTHER_SERVID = A.NUM_APPL_SERVICEID
+         AND BD.NUM_BDOTHER_ULBID = A.NUM_APPL_ULBID
+
+      LEFT JOIN ADMINS.AOMA_ONLTRACK_DET T
+          ON T.VAR_ONLTRACK_APPLINO =
+             COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+         AND T.NUM_ONLTRACK_ULBID = A.NUM_APPL_ULBID
+
+      WHERE COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) = :appNo
+    `;
+
+    console.log(
+      "Repository: Fetch Birth/Death Application Preview",
+      { appNo }
+    );
+
+    const result = await executeQueryTMC(sql, { appNo });
+
+    if (!result.success) {
+      throw result.error;
+    }
+
+    return result.rows || [];
+
+  } catch (error) {
+    console.error(
+      "Error in getBirthDeathApplicationPreviewRepo:",
+      error
+    );
+    throw error;
+  }
+}
+
+
 module.exports = {
   getApplicationDetailsRepo,
   getApplicationDocumentsRepo,
@@ -1258,4 +1410,5 @@ module.exports = {
   updateCertificateStatusRepo,
   getCertificateDocRepo,
   getDocumentByIdRepo,
+  getBirthDeathApplicationPreviewRepo,
 };
