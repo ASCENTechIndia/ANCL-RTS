@@ -63,6 +63,7 @@ const FrmTrackApplication = () => {
     "Email",
     "Applicant Date",
     "Select",
+     "Preview"
   ];
 
   const appKeyMapping = {
@@ -74,6 +75,7 @@ const FrmTrackApplication = () => {
     "Email": "email",
     "Applicant Date": "applicationDate",
     "Select": "select",
+      "Preview": "preview"
   };
 
   const stepsHeaders = [
@@ -165,6 +167,7 @@ const FrmTrackApplication = () => {
           email: app.EMAIL,
           applicationDate: formatDateToIndian(app.APLIDT),
           status: app.APPLISTATUS,
+          deptid:app.DEPTID,
         }));
         setApplications(data);
         setFilteredApps(data);
@@ -629,6 +632,99 @@ const FrmTrackApplication = () => {
     }
   }, [searchTerm, applications]);
 
+
+
+
+const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
+  try {
+    const isBirthDeathDepartment = Number(deptId) === 1;
+
+    const apiUrl = isBirthDeathDepartment
+      ? `${BASE_URL}/api/FrmTrackApplication/generateBirthDeathApplicationPDF`
+      : `${BASE_URL}/api/FrmToursTravels/generate-noc-pdf`;
+
+    const departmentName = isBirthDeathDepartment ? "Birth/Death" : "NOC";
+
+    console.log("PDF API Selected:", apiUrl);
+    console.log("Department ID:", deptId);
+
+    console.log("Application No:", appNo);
+    console.log("Service ID:", serviceId);
+    console.log("PDF API Selected:", apiUrl);
+
+    Swal.fire({
+      title: "Generating Application Preview...",
+      text: `Please wait while your ${departmentName} application PDF is being prepared.`,
+      allowOutsideClick: false,
+      showConfirmButton: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
+    const response = await axios.post(
+      apiUrl,
+      {
+        appNo: String(appNo),
+        serviceId: Number(serviceId),
+        ulbId: Number(ulbId),
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token || localStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    Swal.close();
+
+    const result = response?.data?.data;
+
+    if (response?.data?.ok && result?.success && result?.pdfUrl) {
+      window.open(result.pdfUrl, "_blank", "noopener,noreferrer");
+
+      Swal.fire({
+        text: `${departmentName} Application Preview generated successfully!`,
+        confirmButtonColor: "#1e3a8a",
+        timer: 2000,
+      });
+
+      return true;
+    }
+
+    Swal.fire({
+      text:
+        result?.message ||
+        `Unable to generate ${departmentName} application preview.`,
+      confirmButtonColor: "#1e3a8a",
+    });
+
+    return false;
+
+  } catch (error) {
+    console.error("Error generating application preview:", error);
+
+    Swal.close();
+
+    const errorMessage =
+      error?.response?.data?.message ||
+      error?.response?.data?.error ||
+      error?.response?.data?.data?.message ||
+      error?.message ||
+      "Unable to generate application preview.";
+
+    Swal.fire({
+      text: errorMessage,
+      confirmButtonColor: "#1e3a8a",
+    });
+
+    return false;
+  }
+};
+
+
+
+
   const handleSelectApplication = async (app) => {
     setSelectedApp(app);
     setShowTrackingView(true);
@@ -941,20 +1037,40 @@ const FrmTrackApplication = () => {
     await downloadDocument(doc);
   };
 
-  const getTransformedAppData = () => {
-    return filteredApps.map(app => ({
-      ...app,
-      select: (
-        <Button
-          variant="link"
-          className="text-blue-700 hover:text-blue-900 px-0"
-          onClick={() => handleSelectApplication(app)}
-        >
-          Select
-        </Button>
-      ),
-    }));
-  };
+
+const getTransformedAppData = () => {
+  return filteredApps.map(app => ({
+    ...app,
+
+    select: (
+      <Button
+        variant="link"
+        className="text-blue-700 hover:text-blue-900 px-0"
+        onClick={() => handleSelectApplication(app)}
+      >
+        Select
+      </Button>
+    ),
+
+    preview: (
+      <Button
+        type="button"
+        className="bg-blue-900 hover:bg-blue-800 text-white text-xs px-3 py-1 h-8"
+        onClick={() =>
+          downloadNOCPreview(
+            app.applicationNo,
+            app.serviceId,
+            app.ulbId,
+            app.deptid
+          )
+        }
+      >
+        Preview
+      </Button>
+    ),
+  }));
+};
+
 
   const getTransformedStepsData = () => {
 

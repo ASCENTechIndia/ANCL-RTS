@@ -36,5 +36,6 @@ router.post("/generateanddownloadcertificate", auth(), controller.generateAndDow
 
 router.post("/downloadcertificate", auth(), controller.generateAndDownloadCertificate);
 router.post("/generate-certificate-report", auth(),  controller.generateCertificateReport);
-
+router.get("/getBirthDeathApplicationPreview",controller.getBirthDeathApplicationPreviewController);
+router.post("/generateBirthDeathApplicationPDF",controller.generateBirthDeathApplicationPDFController);
 module.exports = router;
