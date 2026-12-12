@@ -85,6 +85,7 @@ import FrmStep0 from "./Pages/WaterModule/FrmStep0";
 import Step1 from "./Pages/WaterModule/Step1";
 //import FrmPwdCompEntry from "./Pages/PWD/FrmPwdCompEntry";
 import FrmBombayNursing from "./Pages/BNA/FrmBombayNursing";
+import FrmPropTransAppEntryMst from "./Pages/Property/FrmPropTransAppEntryMst";
 
 function HomePage() {
   return <div>Welcome to Employee Portal</div>;
@@ -267,6 +268,11 @@ const router = createBrowserRouter([
       {
         path: "/FrmBombayNursing",
         element: <FrmBombayNursing />,
+      },
+
+      {
+        path: "/FrmPropTransAppEntryMst",
+        element: <FrmPropTransAppEntryMst />
       },
 
     ],
