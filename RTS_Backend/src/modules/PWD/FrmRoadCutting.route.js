@@ -25,4 +25,10 @@ controller.getPrabhagSamitiList,
 
 
 router.post("/saveRoadCutting",auth(), controller.saveRoadCutting);
+
+router.post(
+    "/generate-roadcutting-pdf",
+    controller.generateRoadCuttingApplicationPDF
+);
+
 module.exports = router;

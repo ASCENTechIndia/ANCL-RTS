@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{documentTitle}}</title>
+
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Noto Sans Devanagari", "Nirmala UI",
+                   "Mangal", Arial, sans-serif;
+      font-size: 11px;
+      color: #222;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+
+    .page {
+      width: 100%;
+    }
+
+    .logo {
+      position: absolute;
+      left: 12px;
+      top: 8px;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+    }
+
+    .header-text {
+      text-align: center;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .document-title {
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      margin: 12px 0;
+      text-decoration: underline;
+    }
+
+    .section-title {
+      background: #344b83;
+      color: #fff;
+      font-weight: bold;
+      padding: 6px 8px;
+      margin-top: 10px;
+      font-size: 11px;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 12px;
+    }
+
+    .info-table td {
+      border: 1px solid #bcbcbc;
+      padding: 7px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    .label {
+      width: 25%;
+      font-weight: bold;
+      background: #fff;
+      color: #333;
+    }
+
+    .value {
+      width: 25%;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #333;
+    }
+
+    .field-value {
+      display: block;
+      min-height: 14px;
+      white-space: pre-wrap;
+    }
+
+    .application-info td {
+      width: 50%;
+    }
+
+    .footer {
+      margin-top: 25px;
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .signature {
+      width: 40%;
+      text-align: center;
+      padding-top: 35px;
+      border-top: 1px solid #333;
+    }
+
+    .note {
+      margin-top: 18px;
+      font-size: 9px;
+      color: #777;
+      border-top: 1px solid #aaa;
+      padding-top: 7px;
+    }
+
+    .empty-message {
+      padding: 12px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    tr {
+      page-break-inside: avoid;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- DOCUMENT TITLE -->
+    <div class="document-title">
+      {{serviceName}}
+    </div>
+
+    <!-- APPLICATION INFORMATION -->
+    <div class="section-title">
+      Application Information / अर्जाची माहिती
+    </div>
+
+    <table class="info-table application-info">
+      <tr>
+        <td>
+          <span class="field-label">Application Number / अर्ज क्रमांक</span>
+          <span class="field-value">{{appNo}}</span>
+        </td>
+
+        <td>
+          <span class="field-label">Application Date / अर्ज दिनांक</span>
+          <span class="field-value">{{applicationDate}}</span>
+        </td>
+      </tr>
+
+      <tr>
+        <td>
+          <span class="field-label">Zone Id</span>
+          <span class="field-value">{{zoneId}}</span>
+        </td>
+
+        <td>
+          <span class="field-label">प्रभाग / Prabhag</span>
+          <span class="field-value">{{prabhagId}}</span>
+        </td>
+      </tr>
+    </table>
+
+    <!-- APPLICANT DETAILS -->
+    <div class="section-title">
+      Applicant Information / अर्जदाराची माहिती
+    </div>
+
+    <table class="info-table">
+      <tr>
+        <td class="label">Applicant Name</td>
+        <td class="value">{{applicantName}}</td>
+        <td class="label">अर्जदाराचे नाव</td>
+        <td class="value">{{applicantNameMarathi}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Mobile Number</td>
+        <td>{{mobileNo}}</td>
+        <td class="label">Email</td>
+        <td>{{email}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Aadhaar Number</td>
+        <td colspan="3">{{aadhaarNo}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Property Number</td>
+        <td>{{propertyNo}}</td>
+        <td class="label">Residential Number</td>
+        <td>{{residentialNo}}</td>
+      </tr>
+    </table>
+
+    <!-- ROAD CUTTING DETAILS -->
+    <div class="section-title">
+      {{#if isOFC}}
+        Underground Cable Infrastructure Details / भुमिगत दुरसंचार वाहिनी तपशील
+      {{else}}
+        Road Cutting Details / रस्ता खोदाई तपशील
+      {{/if}}
+    </div>
+
+    <table class="info-table">
+      <tr>
+        <td class="label">रस्त्याचे प्रकार / Road Type</td>
+        <td colspan="3">
+          {{#if roadTypeName}}{{roadTypeName}}{{else}}{{roadTypeId}}{{/if}}
+        </td>
+      </tr>
+
+      <tr>
+        <td class="label">रस्त्याची लांबी (मीटर) / Road Length (m)</td>
+        <td>{{roadLength}}</td>
+        <td class="label">रस्त्याची रुंदी (मीटर) / Road Width (m)</td>
+        <td>{{roadWidth}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">रस्त्याची लांबीरुंदी (चो.मीटर) / Road Length × Width (sq.m)</td>
+        <td colspan="3">{{roadArea}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">खोदण्याचे आकार (मीटर) / Excavation Size (m)</td>
+        <td colspan="3">{{excavationSize}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">खोदाईचा प्रारंभिक बिंदू / Excavation Start Point</td>
+        <td>{{excavationStart}}</td>
+        <td class="label">खोदाईचा अंतिम बिंदू / Excavation End Point</td>
+        <td>{{excavationEnd}}</td>
+      </tr>
+
+      <!-- {{#if vcStartPoint}}
+      <tr>
+        <td class="label">VC खोदाईचा प्रारंभिक बिंदू / VC Start Point</td>
+        <td>{{vcStartPoint}}</td>
+        <td class="label">VC खोदाईचा अंतिम बिंदू / VC End Point</td>
+        <td>{{vcEndPoint}}</td>
+      </tr>
+      {{/if}} -->
+
+      <tr>
+        <td class="label">अक्षांश / Latitude</td>
+        <td>{{latitude}}</td>
+        <td class="label">रेखांश / Longitude</td>
+        <td>{{longitude}}</td>
+      </tr>
+
+      {{#if roadCutTypeName}}
+      <tr>
+        <td class="label">रस्ता खोदाई प्रकार / Road Cutting Type</td>
+        <td colspan="3">{{roadCutTypeName}}</td>
+      </tr>
+      {{/if}}
+
+      <!-- {{#if roadCutReason}}
+      <tr>
+        <td class="label">रस्ता खोदाई चे कारण / Reason of Road Cutting</td>
+        <td colspan="3">{{roadCutReason}}</td>
+      </tr>
+      {{/if}} -->
+    </table>
+
+    <!-- FOOTER -->
+    <!-- <div class="footer">
+      <div class="signature">
+        Applicant Signature / अर्जदाराची स्वाक्षरी
+      </div>
+      <div class="signature">
+        Authorized Signatory / अधिकृत स्वाक्षरी
+      </div>
+    </div>
+
+    <div class="note">
+      This is a computer-generated document. Application Status: {{applicationStatus}}
+    </div> -->
+
+  </div>
+</body>
+</html>

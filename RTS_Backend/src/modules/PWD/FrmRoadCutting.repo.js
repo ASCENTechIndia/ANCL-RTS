@@ -314,6 +314,163 @@ return {
 }
 };
 
+async function getRoadCuttingApplicationByApplNoRepo(applNo) {
+    const sql = `
+        SELECT
+            -- Applicant details (from AORTS_APPLICANT_INFODET)
+            A.NUM_APPL_ID,
+            A.NUM_APPL_CORPID,
+            A.NUM_APPL_ULBID,
+            A.NUM_APPL_SERVICEID,
+            A.VAR_APPL_APPNO,
+            A.VAR_APPL_APPNOTEMP,
+
+            COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) AS APPLICATION_NO,
+
+            A.VAR_APPL_USERID,
+            A.VAR_APPL_FIRSTNAME,
+            A.VAR_APPL_MFIRSTNAME,
+            A.VAR_APPL_MIDDLENAME,
+            A.VAR_APPL_MMIDDLENAME,
+            A.VAR_APPL_LASTNAME,
+            A.VAR_APPL_MLASTNAME,
+            A.VAR_APPL_MOBNO,
+            A.VAR_APPL_AADHARNO,
+            A.VAR_APPL_EMAIL,
+            A.VAR_APPL_ADDRESS,
+            A.VAR_APPL_MADDRESS,
+            A.VAR_APPL_PURPOSE,
+            A.VAR_APPL_MPURPOSE,
+
+            -- Application/property details
+            A.DAT_APPLICATION_INSDATE,
+            A.NUM_APPLICATION_ZONEID,
+            A.NUM_APPLICATION_WARDNO,
+            A.VAR_APPLICATION_PROPERTYNO,
+            A.NUM_APPLICATION_PROPERTYUSAGE,
+            A.VAR_APPLICATION_SELLERNAME,
+            A.VAR_APPLICATION_TRANSFERTOWHOM,
+            A.DAT_APPLICATION_AGREEMENTDATE,
+            A.NUM_APPLICANT_WTSEWRGTYPEID,
+            A.NUM_APPLICANT_FIRENOCPURPOSEID,
+            A.VAR_APPLICANT_REGNO,
+            A.VAR_APPLICANT_UIQUENO,
+            A.VAR_APPL_APPSOURCE,
+            A.VAR_APPL_MAHAPAY,
+            A.VAR_APPL_DELIVERYSTATUS,
+
+            -- Service details
+            S.VAR_SERVICE_SHRT_NAME,
+            S.NUM_SERVICE_DEPTID,
+
+            -- Road Cutting specific details (from AORTS_ROADCUTTING_MAS)
+            RC.NUM_ROADC_ID,
+            RC.NUM_ROADC_SERVID,
+            RC.NUM_ROADC_ULBID,
+            RC.VAR_ROADC_RTSAPPNO,
+            RC.VAR_ROADC_APPLIFNAME,
+            RC.VAR_ROADC_APPLIMNAME,
+            RC.VAR_ROADC_APPLILNAME,
+            RC.VAR_ROADC_MOBNO,
+            RC.VAR_ROADC_EMAIL,
+            RC.VAR_ROADC_AADHARNO,
+            RC.VAR_ROADC_PROPNO,
+            RC.VAR_ROADC_RESNO,
+            RC.NUM_ROADC_ROADTYPE,
+            RC.NUM_ROADC_ROADLENGTH,
+            RC.NUM_ROADC_ROADWIDTH,
+            RC.NUM_ROADC_ROADLENWID,
+            RC.NUM_ROADC_EXCA_SIZE,
+            RC.NUM_ROADC_EXCA_START,
+            RC.NUM_ROADC_EXCA_END,
+            RC.NUM_ROADC_LATITUDE,
+            RC.NUM_ROADC_LONGITUDE,
+            RC.NUM_ROADC_PRABHAG,
+            RC.NUM_ROADC_ROADCUTTYPE,
+            RC.VAR_ROADC_REASONROADCUT,
+            RC.VAR_ROADC_EXCA_START       AS ROAD_VCEXACSTART,
+            RC.VAR_ROADC_EXCA_END         AS ROAD_VCEXACEND,
+            RC.VAR_ROADC_INSBY,
+            RC.DAT_ROADC_INSDATE,
+            RC.VAR_ROADC_UPDTBY,
+            RC.DAT_ROADC_UPDT,
+
+            -- Application processing details
+            AD.NUM_APPLICATION_CORPID,
+            AD.NUM_APPLICATION_SERVICEID,
+            AD.VAR_APPLICATION_APPNO,
+            AD.VAR_APPLICATION_USERID,
+            AD.NUM_APPLICATION_NOOFCOPY,
+            AD.NUM_APPLICATION_AMOUNT,
+            AD.VAR_APPLICATION_DOCUPLOADFLG,
+            AD.VAR_APPLICATION_STATUS,
+            AD.VAR_APPLIACTION_RECIEPTNO,
+            AD.VAR_APPLICATION_RECIEPTREFNO,
+            AD.DAT_APPLICATION_RECIEPTDATE,
+            AD.DAT_APPLICATION_DOWNLOADDATE,
+            AD.VAR_APPLIACTION_DOWNLOADBY,
+            AD.DAT_APPLICATION_AUTHORISEDATE,
+            AD.NUM_APPLICATION_REASONID,
+            AD.NUM_APPLICATION_APPOINTMNTID,
+            AD.DAT_APPLICATION_DELIVEREDDATE,
+            AD.VAR_APPLICATION_DELIVEREDBY,
+            AD.NUM_APPLICATION_ZONEID,
+            AD.NUM_APPLICATION_DEPTID,
+            AD.VAR_APPLICATION_ISHDCOPYREQ,
+            AD.DAT_APPLICATION_MARRIGEDATE,
+            AD.VAR_APPLICATION_DOWNCERTURL,
+            AD.VAR_APPLICATION_CORPREJREASON,
+            AD.VAR_APPLICATION_REASON,
+            AD.DAT_APPLICATION_INSDATE,
+            AD.VAR_APPLICATION_AAPLESAR_PAY,
+            AD.NUM_APPLICATION_ULBID,
+            AD.VAR_APPLICATION_CHALLANNO,
+            AD.VAR_APPLICATION_REMARK,
+
+            -- Online tracking information
+            T.VAR_ONLTRACK_MODULE,
+            T.VAR_ONLTRACK_SERVICE,
+            T.VAR_ONLTRACK_STEPFLAG,
+            T.VAR_ONLTRACK_APPFLAG,
+            T.VAR_ONLTRACK_APPDESC,
+            T.DATE_ONLTRACK_APPINSDT,
+            T.VAR_ONLTRACK_SOURCE
+
+        FROM AORTS_APPLICANT_INFODET A
+
+        INNER JOIN AORTS_SERVICE_DEF S
+            ON S.NUM_SERVICE_SERVICEID = A.NUM_APPL_SERVICEID
+
+        LEFT JOIN AORTS_APPLICATION_DET AD
+            ON AD.VAR_APPLICATION_APPNO = COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+           AND AD.NUM_APPLICATION_SERVICEID = A.NUM_APPL_SERVICEID
+           AND AD.NUM_APPLICATION_ULBID     = A.NUM_APPL_ULBID
+
+        -- Road Cutting master (inserted by aorts_RoadCutting_ins)
+        LEFT JOIN AORTS_ROADCUTTING_MAS RC
+            ON RC.VAR_ROADC_RTSAPPNO = COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+           AND RC.NUM_ROADC_SERVID   = A.NUM_APPL_SERVICEID
+           AND RC.NUM_ROADC_ULBID    = A.NUM_APPL_ULBID
+
+        LEFT JOIN ADMINS.AOMA_ONLTRACK_DET T
+            ON T.VAR_ONLTRACK_APPLINO = COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+           AND T.NUM_ONLTRACK_ULBID   = A.NUM_APPL_ULBID
+
+        WHERE
+            COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) = :applNo
+    `;
+
+    const result = await executeQueryTMC(sql, { applNo });
+
+    if (!result || !result.success) {
+        throw new Error(
+            result?.error ||
+                "Failed to fetch Road Cutting application details"
+        );
+    }
+
+    return result.rows;
+}
 
 
 module.exports = {
@@ -322,4 +479,5 @@ module.exports = {
   getRoadCuttingTypeListRepo,
   getPrabhagSamitiListRepo,
   insertRoadCuttingRepo,
+  getRoadCuttingApplicationByApplNoRepo,
 };

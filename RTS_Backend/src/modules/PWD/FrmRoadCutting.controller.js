@@ -1,9 +1,11 @@
 const asyncHandler = require("../../libs/asyncHandler");
 const { ok } = require("../../libs/response");
 const { AppError } = require("../../libs/errors");
-
+const path = require("path");
+const { getCorporationDetailsService} = require("../Dashboard/Dashboard.service");
 const service = require("./FrmRoadCutting.service");
 
+const FrmRoadCuttingPreviewPDFHelper = require("../../utils/pdfHelper/FrmRoadCuttingPreviewPDFHelper");
 
 const getRoadTypeList = asyncHandler(async (req, res) => {
 
@@ -245,10 +247,162 @@ const saveRoadCutting = asyncHandler(async (req, res) => {
   });
 });
 
+
+// =========================================================
+// GENERATE ROAD CUTTING APPLICATION PDF
+// =========================================================
+const generateRoadCuttingApplicationPDF = asyncHandler(
+    async (req, res) => {
+        const { serviceId, appNo, ulbId } = req.body;
+
+        // -------------------------------------------------
+        // 1. VALIDATE INPUT
+        // -------------------------------------------------
+        if (!serviceId) {
+            throw new AppError("serviceId is required", 400);
+        }
+
+        if (!appNo) {
+            throw new AppError("appNo is required", 400);
+        }
+
+        // Only 474 (OFC) and 475 (Road Cutting) are supported
+        if (![474, 475].includes(Number(serviceId))) {
+            throw new AppError(
+                `Road Cutting PDF is not supported for serviceId ${serviceId}`,
+                400
+            );
+        }
+
+        // -------------------------------------------------
+        // 2. FETCH APPLICATION DATA (using the big JOIN query)
+        // -------------------------------------------------
+        const applicationResult =
+            await service.getRoadCuttingApplicationByApplNoService(
+                appNo
+            );
+
+        if (!applicationResult || applicationResult.success === false) {
+            throw new AppError(
+                applicationResult?.message ||
+                    "Road Cutting application not found",
+                404
+            );
+        }
+
+        const rows = applicationResult.data || [];
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+            throw new AppError(
+                "No Road Cutting application data found",
+                404
+            );
+        }
+
+        const application = rows[0];
+
+        // -------------------------------------------------
+        // 3. VALIDATE SERVICE ID AGAINST DB ROW
+        // -------------------------------------------------
+        if (
+            application.NUM_APPL_SERVICEID &&
+            Number(application.NUM_APPL_SERVICEID) !==
+                Number(serviceId)
+        ) {
+            throw new AppError(
+                "Service ID does not match the application",
+                400
+            );
+        }
+
+        // -------------------------------------------------
+        // 4. RESOLVE ULB / CORPORATION
+        // -------------------------------------------------
+        const corporationId =
+            ulbId ||
+            application.NUM_APPL_ULBID ||
+            application.NUM_APPLICATION_ULBID;
+
+        let corporationName = "नगर परिषद";
+
+        if (corporationId) {
+            try {
+                const corporationResponse =
+                    await getCorporationDetailsService({
+                        corporationId,
+                    });
+
+                const corporation =
+                    corporationResponse?.data?.corporation || {};
+
+                corporationName =
+                    corporation.VAR_CORPORATION_NAME ||
+                    corporationName;
+            } catch (err) {
+                console.error(
+                    "Road Cutting: corporation lookup failed:",
+                    err
+                );
+                // Non-fatal — fall back to default name
+            }
+        }
+
+        // -------------------------------------------------
+        // 5. LOGO PATH
+        // -------------------------------------------------
+        const ulbLogoPath = path.resolve(
+            __dirname,
+            "../../../public/tmclogo.jpeg"
+        );
+
+        // -------------------------------------------------
+        // 6. GENERATE PDF
+        // -------------------------------------------------
+        const pdf = await FrmRoadCuttingPreviewPDFHelper({
+            rows,
+            serviceId,
+            appNo,
+            ulbId: corporationId,
+            corporationName,
+            ulbLogo: ulbLogoPath,
+        });
+
+        if (!pdf || !pdf.filePath) {
+            throw new AppError(
+                "Road Cutting PDF generation failed",
+                500
+            );
+        }
+
+        // -------------------------------------------------
+        // 7. BUILD PDF URL
+        // -------------------------------------------------
+        const baseUrl = `${req.protocol}://${req.get("host")}`;
+
+        const pdfUrl = `${baseUrl}/pdf/${path.basename(
+            pdf.filePath
+        )}`;
+
+        // -------------------------------------------------
+        // 8. RESPONSE
+        // -------------------------------------------------
+        return ok(res, {
+            success: true,
+            message:
+                "Road Cutting Application PDF generated successfully",
+            fileName: pdf.fileName,
+            pdfUrl,
+            serviceId,
+            appNo,
+        });
+    }
+);
+
 module.exports = {
   getRoadTypeList,
   getWardList,
   getRoadCuttingTypeList,
   getPrabhagSamitiList,
   saveRoadCutting,
+  generateRoadCuttingApplicationPDF,
 };
