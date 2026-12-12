@@ -407,6 +407,44 @@ const generateCertificateReportService = async (payload) => {
     message: "Certificate data fetched successfully",
   };
 };
+async function getBirthDeathApplicationPreviewService(appNo) {
+  try {
+    if (!appNo || !String(appNo).trim()) {
+      return {
+        success: false,
+        message: "Application Number is required",
+        data: [],
+      };
+    }
+
+    const applicationNo = String(appNo).trim();
+
+    const result =
+      await repo.getBirthDeathApplicationPreviewRepo(applicationNo);
+
+    if (!result || result.length === 0) {
+      return {
+        success: false,
+        message: "No Birth/Death application data found",
+        data: [],
+      };
+    }
+
+    return {
+      success: true,
+      message: "Birth/Death application details fetched successfully",
+      data: result[0],
+    };
+
+  } catch (error) {
+    console.error(
+      "Service Error - getBirthDeathApplicationPreviewService:",
+      error
+    );
+
+    throw error;
+  }
+}
 
 module.exports = {
   getApplicationDetailsService,
@@ -424,6 +462,7 @@ module.exports = {
   getCertificateDocService,
   getDocumentByIdService,
   generateAndDownloadCertificateService,
-  generateCertificateReportService
+  generateCertificateReportService,
+  getBirthDeathApplicationPreviewService
 
 };

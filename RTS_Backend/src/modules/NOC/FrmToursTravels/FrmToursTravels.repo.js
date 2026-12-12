@@ -255,10 +255,26 @@ const getRoadTypeDropdownRepo = async ({ ulbid }) => {
 
     return result.rows;
 };
+async function getNocApplicationByApplNoRepo(applNo) {
+    const sql = `
+        SELECT *
+        FROM aorts_nocapplication_def
+        WHERE var_nocappli_applno = :applNo
+    `;
+
+    const result = await executeQueryTMC(sql, { applNo });
+
+    if (!result || !result.success) {
+        throw new Error(result?.error || "Failed to fetch NOC application details");
+    }
+
+    return result.rows;
+}
 
 module.exports = {
   insertNOCApplication,
   getServiceFields,
   getBusinessTypeDropdownRepo,
   getRoadTypeDropdownRepo,
+  getNocApplicationByApplNoRepo
 };

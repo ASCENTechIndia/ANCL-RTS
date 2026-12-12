@@ -3,7 +3,9 @@ const service = require("./FrmTrackApplication.service");
 const { ok, fail } = require("../../../libs/response");
 const path = require("path");
 const { AppError } = require("../../../libs/errors");
-
+const 
+  generateBirthDeathApplicationPDF
+ = require("../../../utils/pdfHelper/FrmBirthDeathPreviewPDFHelper");
 const { ExtractOfPropertyReportHelper } = require("../../../utils/pdfHelper/FrmTrackApplication");
 const { getCorporationDetailsService } = require("../../Dashboard/Dashboard.service");
 const FrmServiceCertificatePdfHelper = require("../../../utils/pdfHelper/FrmServiceCertificatePdfHelper");
@@ -686,7 +688,101 @@ const generateCertificateReport = asyncHandler(async (req, res) => {
     appNo: filters.appNo,
   });
 });
+const getBirthDeathApplicationPreviewController = asyncHandler(
+  async (req, res) => {
+    console.log(
+      "Birth/Death Application Preview Request:",
+      req.query
+    );
 
+    const { appNo } = req.query;
+
+    if (!appNo) {
+      return fail(res, "Application Number is required");
+    }
+
+    const result =
+      await service.getBirthDeathApplicationPreviewService(appNo);
+
+    if (!result.success) {
+      return fail(res, result.message);
+    }
+
+    return ok(
+      res,
+      result,
+      result.message || "Birth/Death application details fetched successfully"
+    );
+  }
+);
+
+const generateBirthDeathApplicationPDFController = asyncHandler(
+  async (req, res) => {
+    console.log("Generate Birth/Death PDF Request:", req.body);
+
+    const { appNo, serviceId, ulbId } = req.body;
+
+    // 1. Validate required fields
+    if (!appNo || !serviceId || !ulbId) {
+      return fail(
+        res,
+        "Application Number, Service ID and ULB ID are required"
+      );
+    }
+
+   
+
+    // 3. Fetch application details
+    const result =
+      await service.getBirthDeathApplicationPreviewService(appNo);
+
+    if (!result.success || !result.data) {
+      return fail(res, result.message);
+    }
+
+    const application = result.data;
+
+    // 4. Validate service ID and ULB ID against application
+    if (
+      Number(application.NUM_APPL_SERVICEID) !== Number(serviceId) ||
+      Number(application.NUM_APPL_ULBID) !== Number(ulbId)
+    ) {
+      return fail(
+        res,
+        "Application details do not match the provided Service ID or ULB ID"
+      );
+    }
+
+    // 5. Generate PDF using NOC-style helper
+    const pdfResult = await generateBirthDeathApplicationPDF({
+      rows: [application],
+      serviceId: Number(serviceId),
+      appNo,
+      ulbId: Number(ulbId),
+      corporationName: "नगर परिषद",
+      ulbLogo: null,
+    });
+
+    // 6. Prepare PDF URL
+    const baseUrl = (
+      process.env.BASE_URL || "http://localhost:5001"
+    ).replace(/\/$/, "");
+
+    const responseData = {
+      success: true,
+      message: `${
+        Number(serviceId) === 14 ? "Birth" : "Death"
+      } Certificate PDF generated successfully`,
+      fileName: pdfResult.fileName,
+      pdfUrl: `${baseUrl}/pdf/${pdfResult.fileName}`,
+      serviceId: pdfResult.serviceId,
+      appNo: pdfResult.appNo,
+    };
+
+    // 7. Return response
+    return ok(res, responseData, responseData.message);
+  }
+);
 module.exports = {
   getApplicationDetails,
   getApplicationDocuments,
@@ -704,4 +800,6 @@ module.exports = {
   downloadDocumentById,
   generateAndDownloadCertificate,
   generateCertificateReport,
+  getBirthDeathApplicationPreviewController,
+  generateBirthDeathApplicationPDFController,
 };

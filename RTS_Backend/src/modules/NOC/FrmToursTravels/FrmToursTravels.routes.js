@@ -18,4 +18,18 @@ router.get(
     controller.getRoadTypeDropdownController
 );
 
+router.get(
+    "/application-by-applno",
+    
+    controller.getNocApplicationByApplNoController
+);
+
+
+router.post(
+    "/generate-noc-pdf",
+    
+    controller.generateNOCApplicationPDF
+);
+
+
 module.exports = router;
