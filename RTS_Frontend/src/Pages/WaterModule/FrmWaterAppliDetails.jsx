@@ -19,6 +19,7 @@ import { useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import Swal from "sweetalert2";
 import config from "@/utils/config";
+import useBilingualTranslation from "@/utils/useBilingualTranslation";
 
 const initialValues = {
   zoneId: "",
@@ -97,7 +98,6 @@ const FrmWaterAppliDetails = () => {
   const tableKeyMapping = {
     Select: "checked",
     "Document Name": "DocName",
-    // Preview: "imageUrl",
     Upload: "upload",
   };
 
@@ -106,9 +106,7 @@ const FrmWaterAppliDetails = () => {
       const response = await axios.get(
         `${BASE_URL}/api/FrmWaterAppliDetails/wardlist`,
         {
-          params: {
-            ulbid: ulbId,
-          },
+          params: { ulbid: ulbId },
           headers: {
             Authorization: `Bearer ${token || localStorage.getItem("token")}`,
             "Content-Type": "multipart/form-data",
@@ -117,11 +115,9 @@ const FrmWaterAppliDetails = () => {
       );
 
       const wardData = response.data?.data?.data || [];
-
       setZones(wardData);
     } catch (error) {
       console.error("Error fetching ward list:", error);
-
       setZones([]);
     }
   };
@@ -145,8 +141,6 @@ const FrmWaterAppliDetails = () => {
         },
       );
 
-      console.log("Document List Response:", response.data);
-
       const docData = response.data?.data?.data || [];
 
       const formattedDocuments = docData.map((doc) => ({
@@ -163,7 +157,6 @@ const FrmWaterAppliDetails = () => {
       setDocuments(formattedDocuments);
     } catch (error) {
       console.error("Error fetching document list:", error);
-
       setDocuments([]);
     } finally {
       setDocumentsLoading(false);
@@ -171,10 +164,7 @@ const FrmWaterAppliDetails = () => {
   };
 
   const fetchApplicationDetails = async (setFieldValue) => {
-    if (mode !== 4) {
-      return;
-    }
-
+    if (mode !== 4) return;
     if (!applicationNo) {
       console.warn("Application number not found for mode 4");
       return;
@@ -186,9 +176,7 @@ const FrmWaterAppliDetails = () => {
       const response = await axios.get(
         `${BASE_URL}/api/FrmWaterAppliDetails/application-details`,
         {
-          params: {
-            applicationNo: applicationNo,
-          },
+          params: { applicationNo: applicationNo },
           headers: {
             Authorization: `Bearer ${token || localStorage.getItem("token")}`,
             "Content-Type": "multipart/form-data",
@@ -196,10 +184,7 @@ const FrmWaterAppliDetails = () => {
         },
       );
 
-      console.log("Application Details Response:", response.data);
-
       const appData = response.data?.data?.data?.[0];
-
       if (!appData) {
         console.warn("Application details not found");
         return;
@@ -220,19 +205,13 @@ const FrmWaterAppliDetails = () => {
       setFieldValue("oMiddleName", appData.VAR_WTAPPLIDETAIL_CURROMNAME || "");
       setFieldValue("oLastName", appData.VAR_WTAPPLIDETAIL_CURROLNAME || "");
       setFieldValue("coFirstName", appData.VAR_WTAPPLIDETAIL_CURRCOFNAME || "");
-      setFieldValue(
-        "coMiddleName",
-        appData.VAR_WTAPPLIDETAIL_CURRCOMNAME || "",
-      );
+      setFieldValue("coMiddleName", appData.VAR_WTAPPLIDETAIL_CURRCOMNAME || "");
       setFieldValue("coLastName", appData.VAR_WTAPPLIDETAIL_CURRCOLNAME || "");
       setFieldValue("noFirstName", appData.VAR_WTAPPLIDETAIL_NEWOFNAME || "");
       setFieldValue("noMiddleName", appData.VAR_WTAPPLIDETAIL_NEWOMNAME || "");
       setFieldValue("noLastName", appData.VAR_WTAPPLIDETAIL_NEWOLNAME || "");
       setFieldValue("ncoFirstName", appData.VAR_WTAPPLIDETAIL_NEWCOFNAME || "");
-      setFieldValue(
-        "ncoMiddleName",
-        appData.VAR_WTAPPLIDETAIL_NEWCOMNAME || "",
-      );
+      setFieldValue("ncoMiddleName", appData.VAR_WTAPPLIDETAIL_NEWCOMNAME || "");
       setFieldValue("ncoLastName", appData.VAR_WTAPPLIDETAIL_NEWCOLNAME || "");
       setApplicationId(appId);
 
@@ -245,25 +224,19 @@ const FrmWaterAppliDetails = () => {
   };
 
   const fetchApplicationDocuments = async (appId) => {
-    if (!appId) {
-      return;
-    }
+    if (!appId) return;
 
     try {
       const response = await axios.get(
         `${BASE_URL}/api/FrmWaterAppliDetails/application-documents`,
         {
-          params: {
-            applicationId: appId,
-          },
+          params: { applicationId: appId },
           headers: {
             Authorization: `Bearer ${token || localStorage.getItem("token")}`,
             "Content-Type": "multipart/form-data",
           },
         },
       );
-
-      console.log("Application Documents Response:", response.data);
 
       const existingDocuments = response.data?.data?.data || [];
 
@@ -273,26 +246,16 @@ const FrmWaterAppliDetails = () => {
             (item) => Number(item.DOCID) === Number(doc.DocId),
           );
 
-          if (!existingDoc) {
-            return doc;
-          }
+          if (!existingDoc) return doc;
 
           let imageUrl = "";
 
           if (existingDoc.FILEBYTS) {
-            const extension = (
-              existingDoc.FILEEXTENSION || ".PDF"
-            ).toUpperCase();
+            const extension = (existingDoc.FILEEXTENSION || ".PDF").toUpperCase();
 
             let mimeType = "application/pdf";
-
-            if (extension === ".JPG" || extension === ".JPEG") {
-              mimeType = "image/jpeg";
-            } else if (extension === ".PNG") {
-              mimeType = "image/png";
-            } else if (extension === ".PDF") {
-              mimeType = "application/pdf";
-            }
+            if (extension === ".JPG" || extension === ".JPEG") mimeType = "image/jpeg";
+            else if (extension === ".PNG") mimeType = "image/png";
 
             imageUrl = `data:${mimeType};base64,${existingDoc.FILEBYTS}`;
           }
@@ -314,9 +277,7 @@ const FrmWaterAppliDetails = () => {
     const value = consumerNo.trim();
 
     if (!value) {
-      Swal.fire({
-        text: "Please enter Consumer No.",
-      });
+      Swal.fire({ text: "Please enter Consumer No." });
       return;
     }
 
@@ -341,15 +302,11 @@ const FrmWaterAppliDetails = () => {
       const details = response?.data?.data?.connectionOwners;
 
       if (!details) {
-        Swal.fire({
-          text: response?.data?.data?.errors[0]?.detail,
-        });
+        Swal.fire({ text: response?.data?.data?.errors[0]?.detail });
         return;
       }
 
       const owner = details.owner?.trim() || "";
-      const address = details.address?.trim() || "";
-      const usage = details.usage_type || "";
 
       const ownerParts = owner.split(/\s+/).filter(Boolean);
 
@@ -365,7 +322,6 @@ const FrmWaterAppliDetails = () => {
       } else if (ownerParts.length >= 3) {
         ownerFirstName = ownerParts[0];
         ownerLastName = ownerParts[ownerParts.length - 1];
-
         ownerMiddleName = ownerParts.slice(1, -1).join(" ");
       }
 
@@ -378,9 +334,6 @@ const FrmWaterAppliDetails = () => {
       setFieldValue("oFirstNameMr", ownerFirstName);
       setFieldValue("oMiddleNameMr", ownerMiddleName);
       setFieldValue("oLastNameMr", ownerLastName);
-
-      //   setFieldValue("resNo", address);
-      setFieldValue("usageType", usage);
 
       Swal.close();
       Swal.fire({
@@ -402,287 +355,172 @@ const FrmWaterAppliDetails = () => {
   };
 
   useEffect(() => {
-    if (!ulbId || !serviceId || !corpId) {
-      return;
-    }
+    if (!ulbId || !serviceId || !corpId) return;
     fetchZones();
     fetchDocumentList();
   }, [ulbId, serviceId, corpId]);
 
   const buildDocumentString = () => {
-    const selectedDocuments = documents.filter((doc) =>
-      selectedDocs.includes(doc.DocId),
-    );
+    const selected = documents.filter((doc) => selectedDocs.includes(doc.DocId));
 
-    if (selectedDocuments.length === 0) {
-      return "";
-    }
+    if (selected.length === 0) return "";
 
-    const documentString = selectedDocuments
+    return selected
       .map((doc) => {
         let extension = doc.DocType || "";
-
         if (doc.uploadedFile) {
-          extension =
-            doc.uploadedFile.name.split(".").pop()?.toUpperCase() || "";
+          extension = doc.uploadedFile.name.split(".").pop()?.toUpperCase() || "";
         }
-
         return `${doc.DocId}$${extension}`;
       })
       .join("#");
-
-    return documentString;
   };
-
-    const selectedDocuments = documents.filter((doc) =>
-      selectedDocs.includes(doc.DocId)
-    );
-
-    if (selectedDocuments.length > 0) {
-      const missingUploads = selectedDocuments.filter(
-        (doc) => !doc.uploadedFile && !doc.uploaded
-      );
-
-      if (missingUploads.length > 0) {
-        const names = missingUploads.map((d) => d.DocName).join(", ");
-        Swal.fire({
-          text: `Please upload the selected document(s): ${names}`,
-          confirmButtonText: "OK",
-        });
-        setLoading(false);
-        return;
-      }
-    }
 
   const handleSubmit = async (values, { resetForm }) => {
     try {
+      // ---------- validations ----------
       if (!values.zoneId?.trim()) {
-        await Swal.fire({
-          text: "Please select zone.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please select zone.", confirmButtonText: "OK" });
         return;
       }
       if (!values.firstName?.trim()) {
-        await Swal.fire({
-          text: "Please enter Applicant First Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Applicant First Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.middleName?.trim()) {
-        await Swal.fire({
-          text: "Please enter Applicant Middle Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Applicant Middle Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.lastName?.trim()) {
-        await Swal.fire({
-          text: "Please enter Applicant Last Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Applicant Last Name.", confirmButtonText: "OK" });
         return;
       }
-
-
       if (!values.firstNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Applicant Marathi First Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Applicant Marathi First Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.middleNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Applicant Marathi Middle Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Applicant Marathi Middle Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.lastNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Applicant Marathi Last Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Applicant Marathi Last Name.", confirmButtonText: "OK" });
         return;
       }
-
-
       if (!values.mobileNo?.trim()) {
-        await Swal.fire({
-          text: "Please enter Mobile Number.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Mobile Number.", confirmButtonText: "OK" });
         return;
       }
-
       if (!/^[6-9]\d{9}$/.test(values.mobileNo.trim())) {
-        await Swal.fire({
-          text: "Please enter a valid 10-digit mobile number.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter a valid 10-digit mobile number.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.aadharNo?.trim()) {
-        await Swal.fire({
-          text: "Please enter Aadhaar Number.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Aadhaar Number.", confirmButtonText: "OK" });
         return;
       }
-      // Email validation and normalization
       if (!values.email?.trim()) {
-        await Swal.fire({
-          text: "Please enter Email.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Email.", confirmButtonText: "OK" });
         return;
       }
       const normalizedEmail = values.email.trim().toLowerCase();
-
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(normalizedEmail)) {
-        Swal.fire({
-          text: "Please enter a valid Email ID.",
-          confirmButtonColor: "#1e3a8a",
-        });
+        Swal.fire({ text: "Please enter a valid Email ID.", confirmButtonColor: "#1e3a8a" });
         setLoading(false);
         return;
       }
-
       values.email = normalizedEmail;
 
       if (!/^\d{12}$/.test(values.aadharNo.trim())) {
-        await Swal.fire({
-          text: "Please enter a valid 12-digit Aadhaar number.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter a valid 12-digit Aadhaar number.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.propNo?.trim()) {
-        await Swal.fire({
-          text: "Please enter Property Number.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Property Number.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.resNo?.trim()) {
-        await Swal.fire({
-          text: "Please enter Residential Number / Address.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Residential Number / Address.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.noFirstName?.trim()) {
-        await Swal.fire({
-          text: "Please enter New Owner First Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter New Owner First Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.noMiddleName?.trim()) {
-        await Swal.fire({
-          text: "Please enter New Owner Middle Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter New Owner Middle Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.noLastName?.trim()) {
-        await Swal.fire({
-          text: "Please enter New Owner Last Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter New Owner Last Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.noFirstNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Marathi New Owner First Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Marathi New Owner First Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.noMiddleNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Marathi New Owner Middle Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Marathi New Owner Middle Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.noLastNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Marathi New Owner Last Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Marathi New Owner Last Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.ncoFirstName?.trim()) {
-        await Swal.fire({
-          text: "Please enter New co Owner First Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter New co Owner First Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.ncoMiddleName?.trim()) {
-        await Swal.fire({
-          text: "Please enter New co Owner Middle Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter New co Owner Middle Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.ncoLastName?.trim()) {
-        await Swal.fire({
-          text: "Please enter New co Owner Last Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter New co Owner Last Name.", confirmButtonText: "OK" });
         return;
       }
       if (!values.ncoFirstNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Marathi New co Owner First Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Marathi New co Owner First Name.", confirmButtonText: "OK" });
         return;
       }
-
       if (!values.ncoMiddleNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Marathi New co Owner Middle Name.",
-          confirmButtonText: "OK",
-        });
+        await Swal.fire({ text: "Please enter Marathi New co Owner Middle Name.", confirmButtonText: "OK" });
+        return;
+      }
+      if (!values.ncoLastNameMr?.trim()) {
+        await Swal.fire({ text: "Please enter Marathi New co Owner Last Name.", confirmButtonText: "OK" });
         return;
       }
 
-      if (!values.ncoLastNameMr?.trim()) {
-        await Swal.fire({
-          text: "Please enter Marathi New co Owner Last Name.",
-          confirmButtonText: "OK",
-        });
-        return;
+      // ---------- document pre-check (was dangling outside handleSubmit) ----------
+      const selectedDocuments = documents.filter((doc) =>
+        selectedDocs.includes(doc.DocId),
+      );
+
+      if (selectedDocuments.length > 0) {
+        const missingUploads = selectedDocuments.filter(
+          (doc) => !doc.uploadedFile && !doc.uploaded,
+        );
+
+        if (missingUploads.length > 0) {
+          const names = missingUploads.map((d) => d.DocName).join(", ");
+          Swal.fire({
+            text: `Please upload the selected document(s): ${names}`,
+            confirmButtonText: "OK",
+          });
+          setLoading(false);
+          return;
+        }
       }
 
       setLoading(true);
 
       const documentString = buildDocumentString();
 
-      if (tableData.length > 0 && !documentString) {
+      if (documents.length > 0 && !documentString) {
         Swal.fire({ text: "Select Atleast One Document for upload" });
+        setLoading(false);
         return;
       }
 
@@ -690,7 +528,6 @@ const FrmWaterAppliDetails = () => {
         userId: Number(user?.userId),
         appDetId: Number(applicationId),
         ulbid: Number(ulbId),
-
         connectionNo: consumerSearch,
 
         appliFName: values.firstName,
@@ -760,33 +597,23 @@ const FrmWaterAppliDetails = () => {
         },
       );
 
-      console.log("Save Application Response:", response.data);
-
       if (!response.data?.ok) {
         Swal.fire({
-          text:
-            response.data?.message || "Application details could not be saved",
+          text: response.data?.message || "Application details could not be saved",
         });
         return;
       }
 
       const savedApplicationNo = response.data?.data?.applicationNo;
-
       if (!savedApplicationNo) {
-        Swal.fire({
-          text: "Application saved but Application Number was not received.",
-        });
+        Swal.fire({ text: "Application saved but Application Number was not received." });
         return;
       }
 
       setApplicationId(
         response.data?.data?.appDetId ||
-        response.data?.data?.applicationId ||
-        applicationId,
-      );
-
-      const selectedDocuments = documents.filter((doc) =>
-        selectedDocs.includes(doc.DocId),
+          response.data?.data?.applicationId ||
+          applicationId,
       );
 
       for (const doc of selectedDocuments) {
@@ -794,102 +621,47 @@ const FrmWaterAppliDetails = () => {
           console.warn(`No file selected for document ${doc.DocId}`);
           continue;
         }
-
-        await uploadApplicationDocument(
-          doc,
-          doc.uploadedFile,
-          savedApplicationNo,
-        );
+        await uploadApplicationDocument(doc, doc.uploadedFile, savedApplicationNo);
       }
 
+      // ---------- Karjat module entry ----------
+      if (
+        ["1890", "1150"].includes(String(ulbId)) &&
+        ["18", "20"].includes(String(serviceId))
+      ) {
+        const str = (value) =>
+          value === null || value === undefined ? "" : String(value).trim();
 
-      // Karjat Module Entry
-      if (["1890", "1150"].includes(String(ulbId)) && ["18", "20"].includes(String(serviceId))) {
-        const str = (value) => value === null || value === undefined ? "" : String(value).trim();
-
-        // Main application details: 32 fields
         const appliData = [
-          corpId,                  // 1
-          serviceId,               // 2
-          savedApplicationNo,      // 3
-          userId,                  // 4
-          values.firstName,        // 5
-          values.firstNameMr,      // 6
-          values.middleName,       // 7
-          values.middleNameMr,     // 8
-          values.lastName,         // 9
-          values.lastNameMr,       // 10
-          values.mobileNo,         // 11
-          values.aadharNo,         // 12 - Aadhaar
-          values.email,            // 13 - Email
-          ".",                     // 14
-          ".",                     // 15
-          ".",                     // 16
-          ".",                     // 17
-          values.zoneId,           // 18
-          "",                      // 19
-          consumerSearch,          // 20
-          "",                      // 21
-          "",                      // 22
-          "",                      // 23
-          "",                      // 24
-          savedApplicationNo,      // 25
-          "",                      // 26
-          "",                      // 27
-          "",                      // 28
-          "",                      // 29
-          ulbId,                   // 30
-          config.source,  // 31
-          "N",                     // 32
+          corpId, serviceId, savedApplicationNo, userId,
+          values.firstName, values.firstNameMr,
+          values.middleName, values.middleNameMr,
+          values.lastName, values.lastNameMr,
+          values.mobileNo, values.aadharNo, values.email,
+          ".", ".", ".", ".",
+          values.zoneId, "", consumerSearch, "", "", "", "",
+          savedApplicationNo, "", "", "", "", ulbId, config.source, "N",
         ].map(str).join("~");
 
-        // Water application details: 39 fields
         const appliDtlsData = [
-          serviceId,               // 1
-          ulbId,                   // 2
-          consumerSearch,          // 3
-          values.firstName,        // 4
-          values.middleName,       // 5
-          values.lastName,         // 6
-          values.mobileNo,         // 7
-          values.email,            // 8
-          values.aadharNo,         // 9
-          values.propNo,           // 10
-          values.resNo,            // 11
-          values.oFirstName,       // 12
-          values.oMiddleName,      // 13
-          values.oLastName,        // 14
-          values.coFirstName,      // 15
-          values.coMiddleName,     // 16
-          values.coLastName,       // 17
-          values.noFirstName,      // 18
-          values.noMiddleName,     // 19
-          values.noLastName,       // 20
-          values.ncoFirstName,     // 21
-          values.ncoMiddleName,    // 22
-          values.ncoLastName,      // 23
-          userId,                  // 24
-          values.firstNameMr,      // 25
-          values.middleNameMr,     // 26
-          values.lastNameMr,       // 27
-          values.oFirstNameMr,     // 28
-          values.oMiddleNameMr,    // 29
-          values.oLastNameMr,      // 30
-          values.coFirstNameMr,    // 31
-          values.coMiddleNameMr,   // 32
-          values.coLastNameMr,     // 33
-          values.noFirstNameMr,    // 34
-          values.noMiddleNameMr,   // 35
-          values.noLastNameMr,     // 36
-          values.ncoFirstNameMr,   // 37
-          values.ncoMiddleNameMr,  // 38
-          values.ncoLastNameMr,    // 39
+          serviceId, ulbId, consumerSearch,
+          values.firstName, values.middleName, values.lastName,
+          values.mobileNo, values.email, values.aadharNo,
+          values.propNo, values.resNo,
+          values.oFirstName, values.oMiddleName, values.oLastName,
+          values.coFirstName, values.coMiddleName, values.coLastName,
+          values.noFirstName, values.noMiddleName, values.noLastName,
+          values.ncoFirstName, values.ncoMiddleName, values.ncoLastName,
+          userId,
+          values.firstNameMr, values.middleNameMr, values.lastNameMr,
+          values.oFirstNameMr, values.oMiddleNameMr, values.oLastNameMr,
+          values.coFirstNameMr, values.coMiddleNameMr, values.coLastNameMr,
+          values.noFirstNameMr, values.noMiddleNameMr, values.noLastNameMr,
+          values.ncoFirstNameMr, values.ncoMiddleNameMr, values.ncoLastNameMr,
         ].map(str).join("~");
 
-        console.log("Karjat Application Data Count:", appliData.split("~").length);
-        console.log("Karjat Detail Data Count:", appliDtlsData.split("~").length);
-
-        const karjatResponse = await axios.post(`${BASE_URL}/api/FrmWaterAppliEntry/submit-karjat-water-application`,
+        const karjatResponse = await axios.post(
+          `${BASE_URL}/api/FrmWaterAppliEntry/submit-karjat-water-application`,
           {
             userId: String(userId),
             appliFlag: "AppliEntry",
@@ -901,20 +673,17 @@ const FrmWaterAppliDetails = () => {
               Authorization: `Bearer ${token || localStorage.getItem("token")}`,
               "Content-Type": "application/json",
             },
-          }
+          },
         );
-
-        console.log("Karjat Application Response:", karjatResponse.data);
 
         if (!karjatResponse.data?.ok) {
           throw new Error(
             karjatResponse.data?.message ||
-            karjatResponse.data?.error ||
-            "Karjat module application failed"
+              karjatResponse.data?.error ||
+              "Karjat module application failed",
           );
         }
       }
-
 
       await Swal.fire({
         text: response.data?.message,
@@ -922,13 +691,9 @@ const FrmWaterAppliDetails = () => {
       });
 
       resetForm();
-
       setConsumerSearch("");
-
       setSelectedDocs([]);
-
       setApplicationId(null);
-
       setDocuments((previousDocuments) =>
         previousDocuments.map((doc) => ({
           ...doc,
@@ -942,7 +707,6 @@ const FrmWaterAppliDetails = () => {
     } catch (error) {
       console.error("Save Application Error:", error);
       console.error("Server Response:", error.response?.data);
-
       Swal.fire({ text: error.response?.data?.error });
     } finally {
       setLoading(false);
@@ -950,16 +714,9 @@ const FrmWaterAppliDetails = () => {
   };
 
   const handleFileUpload = (docId, file) => {
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/jpg",
-      "image/png",
-      "application/pdf",
-    ];
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "application/pdf"];
 
     if (!allowedTypes.includes(file.type)) {
       Swal.fire({ text: "Only JPG, JPEG, PNG and PDF files are allowed." });
@@ -967,7 +724,6 @@ const FrmWaterAppliDetails = () => {
     }
 
     const maxSize = 5 * 1024 * 1024;
-
     if (file.size > maxSize) {
       Swal.fire({ text: "File size should not exceed 5 MB." });
       return;
@@ -977,29 +733,23 @@ const FrmWaterAppliDetails = () => {
       previousDocuments.map((doc) =>
         Number(doc.DocId) === Number(docId)
           ? {
-            ...doc,
-            uploadedFile: file,
-            uploaded: false,
-            imageUrl: file.type.startsWith("image/")
-              ? URL.createObjectURL(file)
-              : "",
-          }
+              ...doc,
+              uploadedFile: file,
+              uploaded: false,
+              imageUrl: file.type.startsWith("image/")
+                ? URL.createObjectURL(file)
+                : "",
+            }
           : doc,
       ),
     );
   };
 
   const uploadApplicationDocument = async (doc, file, savedApplicationNo) => {
-    if (!file) {
-      return {
-        success: false,
-        message: "File not selected",
-      };
-    }
+    if (!file) return { success: false, message: "File not selected" };
 
     try {
       const formData = new FormData();
-
       formData.append("corpId", String(corpId));
       formData.append("serviceId", String(serviceId));
       formData.append("applicationNo", String(savedApplicationNo));
@@ -1018,20 +768,14 @@ const FrmWaterAppliDetails = () => {
         },
       );
 
-      console.log("Upload Document Response:", response.data);
-
       if (response.data?.ok) {
         setDocuments((previousDocuments) =>
           previousDocuments.map((item) =>
             Number(item.DocId) === Number(doc.DocId)
-              ? {
-                ...item,
-                uploaded: true,
-              }
+              ? { ...item, uploaded: true }
               : item,
           ),
         );
-
         return {
           success: true,
           message: response.data?.message || "Document uploaded successfully",
@@ -1044,9 +788,6 @@ const FrmWaterAppliDetails = () => {
       };
     } catch (error) {
       console.error("Document upload error:", error);
-
-      console.error("Server response:", error.response?.data);
-
       return {
         success: false,
         message: error.response?.data?.message || "Document upload failed",
@@ -1055,30 +796,22 @@ const FrmWaterAppliDetails = () => {
   };
 
   const handleSelectAll = (checked) => {
-    if (checked) {
-      setSelectedDocs(documents.map((doc) => doc.DocId));
-    } else {
-      setSelectedDocs([]);
-    }
+    if (checked) setSelectedDocs(documents.map((doc) => doc.DocId));
+    else setSelectedDocs([]);
   };
 
   const handleSelectRow = (docId, checked) => {
     setSelectedDocs((previous) => {
       if (checked) {
-        if (previous.includes(docId)) {
-          return previous;
-        }
-
+        if (previous.includes(docId)) return previous;
         return [...previous, docId];
       }
-
       return previous.filter((id) => id !== docId);
     });
   };
 
   const tableData = documents.map((doc) => ({
     ...doc,
-
     checked: selectedDocs.includes(doc.DocId),
     DocName: doc.DocName,
     imageUrl: doc.imageUrl,
@@ -1091,31 +824,20 @@ const FrmWaterAppliDetails = () => {
           disabled={uploadingDocId === doc.DocId}
           onChange={(e) => {
             const file = e.target.files?.[0];
-
-            if (file) {
-              handleFileUpload(doc.DocId, file);
-            }
-
+            if (file) handleFileUpload(doc.DocId, file);
             e.target.value = "";
           }}
         />
-
         {doc.uploadedFile && !doc.uploaded && (
           <span className="text-sm text-orange-600 whitespace-nowrap">
             {doc.uploadedFile.name}
           </span>
         )}
-
         {uploadingDocId === doc.DocId && (
-          <span className="text-sm text-blue-600 whitespace-nowrap">
-            Uploading...
-          </span>
+          <span className="text-sm text-blue-600 whitespace-nowrap">Uploading...</span>
         )}
-
         {doc.uploaded && (
-          <span className="text-sm text-green-600 whitespace-nowrap">
-            Uploaded
-          </span>
+          <span className="text-sm text-green-600 whitespace-nowrap">Uploaded</span>
         )}
       </div>
     ),
@@ -1123,7 +845,10 @@ const FrmWaterAppliDetails = () => {
 
   return (
     <Formik initialValues={initialValues} onSubmit={handleSubmit}>
-      {({ values, handleChange, setFieldValue, resetForm }) => {
+      {(formik) => {
+        const { values, handleChange, setFieldValue, resetForm } = formik;
+        const { handleTranslationChange } = useBilingualTranslation(formik);
+
         useEffect(() => {
           if (mode === 4 && applicationNo) {
             fetchApplicationDetails(setFieldValue);
@@ -1141,31 +866,23 @@ const FrmWaterAppliDetails = () => {
                 </CardHeader>
 
                 <CardContent className="p-4 sm:p-6 space-y-4">
+                  {/* ---------- Zone ---------- */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <div className="sm:w-48 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label
-                          required
-                          text="Zone ID"
-                          className="text-nowrap"
-                        />
+                        <Label required text="Zone ID" className="text-nowrap" />
                         <span>:</span>
                       </div>
                       <Select
                         value={values.zoneId}
-                        onValueChange={(value) =>
-                          setFieldValue("zoneId", value)
-                        }
+                        onValueChange={(value) => setFieldValue("zoneId", value)}
                       >
                         <SelectTrigger className="w-full h-9">
                           <SelectValue placeholder="-- Select --" />
                         </SelectTrigger>
                         <SelectContent>
                           {zones.map((zone) => (
-                            <SelectItem
-                              key={zone.WARDID}
-                              value={String(zone.WARDID)}
-                            >
+                            <SelectItem key={zone.WARDID} value={String(zone.WARDID)}>
                               {zone.WARDNAME}
                             </SelectItem>
                           ))}
@@ -1174,13 +891,10 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- Applicant Name (EN) ---------- */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-46 shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="Applicant Name"
-                        className="text-nowrap"
-                      />
+                      <Label required text="Applicant Name" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-full grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1188,7 +902,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="firstName"
                           value={values.firstName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "firstName", "firstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1198,7 +913,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="middleName"
                           value={values.middleName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "middleName", "middleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1208,7 +924,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="lastName"
                           value={values.lastName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "lastName", "lastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1217,13 +934,10 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- Applicant Name (MR) ---------- */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-46 shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="अर्जदाराचे नाव मराठी"
-                        className="text-nowrap"
-                      />
+                      <Label required text="अर्जदाराचे नाव मराठी" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-full grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1231,7 +945,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="firstNameMr"
                           value={values.firstNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "firstName", "firstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1241,7 +956,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="middleNameMr"
                           value={values.middleNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "middleName", "middleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1251,7 +967,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="lastNameMr"
                           value={values.lastNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "lastName", "lastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1260,23 +977,18 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- Mobile + Email ---------- */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <div className="sm:w-48 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label
-                          required
-                          text="Mobile Number"
-                          className="text-nowrap"
-                        />
+                        <Label required text="Mobile Number" className="text-nowrap" />
                         <span>:</span>
                       </div>
                       <Input
                         name="mobileNo"
                         value={values.mobileNo}
                         onChange={(e) => {
-                          const value = e.target.value
-                            .replace(/\D/g, "")
-                            .slice(0, 10);
+                          const value = e.target.value.replace(/\D/g, "").slice(0, 10);
                           setFieldValue("mobileNo", value);
                         }}
                         className="w-full h-9"
@@ -1300,23 +1012,18 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- Aadhaar + Property ---------- */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <div className="sm:w-48 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label
-                          required
-                          text="Aadhar Card No"
-                          className="text-nowrap"
-                        />
+                        <Label required text="Aadhar Card No" className="text-nowrap" />
                         <span>:</span>
                       </div>
                       <Input
                         name="aadharNo"
                         value={values.aadharNo}
                         onChange={(e) => {
-                          const value = e.target.value
-                            .replace(/\D/g, "")
-                            .slice(0, 16);
+                          const value = e.target.value.replace(/\D/g, "").slice(0, 16);
                           setFieldValue("aadharNo", value);
                         }}
                         className="w-full h-9"
@@ -1339,14 +1046,11 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- Residential No ---------- */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <div className="sm:w-48 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label
-                          required
-                          text="Residential Number"
-                          className="text-nowrap"
-                        />
+                        <Label required text="Residential Number" className="text-nowrap" />
                         <span>:</span>
                       </div>
                       <Textarea
@@ -1360,14 +1064,12 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- Connection No + Search ---------- */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                       <div className="sm:w-48 shrink-0 flex justify-start sm:justify-between items-center">
-                        <Label
-                          text="Connection Number"
-                          className="text-nowrap md:ml-40"
-                        />
-                        <span className="md:ml-20 ">:</span>
+                        <Label text="Connection Number" className="text-nowrap md:ml-40" />
+                        <span className="md:ml-20">:</span>
                       </div>
                       <Input
                         name="connectionNo"
@@ -1376,10 +1078,7 @@ const FrmWaterAppliDetails = () => {
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
-                            fetchConnectionDetails(
-                              setFieldValue,
-                              consumerSearch,
-                            );
+                            fetchConnectionDetails(setFieldValue, consumerSearch);
                           }
                         }}
                         className="w-full md:ml-40"
@@ -1388,9 +1087,7 @@ const FrmWaterAppliDetails = () => {
                     <div className="flex items-center">
                       <Button
                         type="button"
-                        onClick={() =>
-                          fetchConnectionDetails(setFieldValue, consumerSearch)
-                        }
+                        onClick={() => fetchConnectionDetails(setFieldValue, consumerSearch)}
                         disabled={searching}
                         className="shrink-0"
                       >
@@ -1399,17 +1096,15 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
-                  <div className="row h-[45px]  my-5 py-1 text-center bg-[#184aa6] text-white rounded">
+                  {/* ---------- Existing Details ---------- */}
+                  <div className="row h-[45px] my-5 py-1 text-center bg-[#184aa6] text-white rounded">
                     <h5 className="font-bold mt-2">Existing Details</h5>
                   </div>
 
+                  {/* Current Owner (EN) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="Current Owner Name"
-                        className="text-nowrap"
-                      />
+                      <Label required text="Current Owner Name" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1417,7 +1112,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="oFirstName"
                           value={values.oFirstName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "oFirstName", "oFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1427,7 +1123,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="oMiddleName"
                           value={values.oMiddleName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "oMiddleName", "oMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1437,7 +1134,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="oLastName"
                           value={values.oLastName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "oLastName", "oLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1446,22 +1144,19 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* Current Owner (MR) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="सध्याचे मालकाचे नाव मराठी"
-                        className="text-nowrap"
-                      />
+                      <Label required text="सध्याचे मालकाचे नाव मराठी" className="text-nowrap" />
                       <span>:</span>
                     </div>
-
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <Input
                           name="oFirstNameMr"
                           value={values.oFirstNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "oFirstName", "oFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1471,7 +1166,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="oMiddleNameMr"
                           value={values.oMiddleNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "oMiddleName", "oMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1481,7 +1177,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="oLastNameMr"
                           value={values.oLastNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "oLastName", "oLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1490,22 +1187,19 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* Current Co-Owner (EN) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="Current Co-Owner Name"
-                        className="text-nowrap"
-                      />
+                      <Label required text="Current Co-Owner Name" className="text-nowrap" />
                       <span>:</span>
                     </div>
-
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <Input
                           name="coFirstName"
                           value={values.coFirstName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "coFirstName", "coFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1515,7 +1209,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="coMiddleName"
                           value={values.coMiddleName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "coMiddleName", "coMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1525,7 +1220,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="coLastName"
                           value={values.coLastName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "coLastName", "coLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1534,13 +1230,10 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* Current Co-Owner (MR) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="सध्याचे सह-मालक नाव मराठी"
-                        className="text-nowrap"
-                      />
+                      <Label required text="सध्याचे सह-मालक नाव मराठी" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1548,7 +1241,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="coFirstNameMr"
                           value={values.coFirstNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "coFirstName", "coFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1558,7 +1252,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="coMiddleNameMr"
                           value={values.coMiddleNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "coMiddleName", "coMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1568,7 +1263,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="coLastNameMr"
                           value={values.coLastNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "coLastName", "coLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1577,17 +1273,15 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- New Details ---------- */}
                   <div className="row h-[45px] my-2 py-1 text-center bg-[#184aa6] text-white rounded">
                     <h5 className="font-bold mt-2">New Details</h5>
                   </div>
 
+                  {/* New Owner (EN) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="New Owner Name"
-                        className="text-nowrap"
-                      />
+                      <Label required text="New Owner Name" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1595,7 +1289,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="noFirstName"
                           value={values.noFirstName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "noFirstName", "noFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1605,7 +1300,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="noMiddleName"
                           value={values.noMiddleName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "noMiddleName", "noMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1615,7 +1311,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="noLastName"
                           value={values.noLastName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "noLastName", "noLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1624,13 +1321,10 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* New Owner (MR) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="नवीन मालकाचे नाव मराठी"
-                        className="text-nowrap"
-                      />
+                      <Label required text="नवीन मालकाचे नाव मराठी" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1638,7 +1332,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="noFirstNameMr"
                           value={values.noFirstNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "noFirstName", "noFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1648,7 +1343,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="noMiddleNameMr"
                           value={values.noMiddleNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "noMiddleName", "noMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1658,7 +1354,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="noLastNameMr"
                           value={values.noLastNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "noLastName", "noLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1667,13 +1364,10 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* New Co-Owner (EN) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="New Co-Owner Name"
-                        className="text-nowrap"
-                      />
+                      <Label required text="New Co-Owner Name" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1681,7 +1375,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="ncoFirstName"
                           value={values.ncoFirstName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "ncoFirstName", "ncoFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1691,7 +1386,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="ncoMiddleName"
                           value={values.ncoMiddleName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "ncoMiddleName", "ncoMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1701,7 +1397,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="ncoLastName"
                           value={values.ncoLastName}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "ncoLastName", "ncoLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1710,13 +1407,10 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* New Co-Owner (MR) */}
                   <div className="flex items-center sm:w-full gap-5">
                     <div className="sm:w-[20%] shrink-0 flex justify-start sm:justify-between items-center">
-                      <Label
-                        required
-                        text="नवीन सह-मालकाचे नाव मराठी"
-                        className="text-nowrap"
-                      />
+                      <Label required text="नवीन सह-मालकाचे नाव मराठी" className="text-nowrap" />
                       <span>:</span>
                     </div>
                     <div className="sm:w-[80%] grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1724,7 +1418,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="ncoFirstNameMr"
                           value={values.ncoFirstNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "ncoFirstName", "ncoFirstNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="First Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1734,7 +1429,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="ncoMiddleNameMr"
                           value={values.ncoMiddleNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "ncoMiddleName", "ncoMiddleNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Middle Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1744,7 +1440,8 @@ const FrmWaterAppliDetails = () => {
                         <Input
                           name="ncoLastNameMr"
                           value={values.ncoLastNameMr}
-                          onChange={handleChange}
+                          onChange={(e) => handleTranslationChange(e, "ncoLastName", "ncoLastNameMr")}
+                          onBlur={formik.handleBlur}
                           placeholder="Last Name"
                           className="w-full h-9"
                           maxLength={100}
@@ -1753,6 +1450,7 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   </div>
 
+                  {/* ---------- Document table ---------- */}
                   {tableData.length > 0 && (
                     <div className="overflow-x-auto">
                       <ShadCNTable
@@ -1769,12 +1467,9 @@ const FrmWaterAppliDetails = () => {
                     </div>
                   )}
 
+                  {/* ---------- Buttons ---------- */}
                   <div className="flex justify-center items-center gap-3 pt-4 border-t">
-                    <Button
-                      type="submit"
-                      className="text-white"
-                      disabled={loading}
-                    >
+                    <Button type="submit" className="text-white" disabled={loading}>
                       {loading ? "Submitting..." : "Submit"}
                     </Button>
                     <Button

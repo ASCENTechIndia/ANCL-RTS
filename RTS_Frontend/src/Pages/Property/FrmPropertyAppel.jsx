@@ -21,6 +21,7 @@ import config from "@/utils/config";
 import { propertySearchValidationSchema } from "@/validations/global.validation";
 import { DatePicker } from "@/components/ui/calendar";
 import { z } from "zod";
+import useBilingualTranslation from "@/utils/useBilingualTranslation";
 
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -586,7 +587,12 @@ const FrmPropertyAppel = () => {
 
   return (
     <Formik initialValues={initialValues} onSubmit={handleSubmit}>
-      {({ values, handleChange, setFieldValue, resetForm }) => (
+
+      {(formik) => {
+        const { values, handleChange, setFieldValue } = formik;
+        const { handleTranslationChange } = useBilingualTranslation(formik);
+
+        return(
         <Form>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <Card className="border shadow-sm">
@@ -883,21 +889,33 @@ const FrmPropertyAppel = () => {
                     <Input
                       name="txtEngfirstName"
                       value={values.txtEngfirstName}
-                      onChange={handleChange}
+                      // onChange={handleChange}
+                      onChange={(e) =>
+                        handleTranslationChange(e, "txtEngfirstName", "txtMarFirstName")
+                      }
+                      onBlur={formik.handleBlur}  
                       placeholder="First Name"
                       className="w-full h-9"
                     />
                     <Input
                       name="txtEngMidName"
                       value={values.txtEngMidName}
-                      onChange={handleChange}
+                      // onChange={handleChange}
+                      onChange={(e) =>
+                        handleTranslationChange(e, "txtEngMidName", "txtMarMiddleName")
+                      }
+                      onBlur={formik.handleBlur}
                       placeholder="Middle Name"
                       className="w-full h-9"
                     />
                     <Input
                       name="txtEnglastname"
                       value={values.txtEnglastname}
-                      onChange={handleChange}
+                      // onChange={handleChange}
+                      onChange={(e) =>
+                        handleTranslationChange(e, "txtEnglastname", "txtMarLastName")
+                      }
+                      onBlur={formik.handleBlur}
                       placeholder="Last Name"
                       className="w-full h-9"
                     />
@@ -941,21 +959,33 @@ const FrmPropertyAppel = () => {
                     <Input
                       name="txtMarFirstName"
                       value={values.txtMarFirstName}
-                      onChange={handleChange}
+                      // onChange={handleChange}
+                      onChange={(e) =>
+                        handleTranslationChange(e, "txtEngfirstName", "txtMarFirstName")
+                      }
+                      onBlur={formik.handleBlur}
                       placeholder="प्रथम नाव"
                       className="w-full h-9"
                     />
                     <Input
                       name="txtMarMiddleName"
                       value={values.txtMarMiddleName}
-                      onChange={handleChange}
+                      // onChange={handleChange}
+                      onChange={(e) =>
+                        handleTranslationChange(e, "txtEngMidName", "txtMarMiddleName")
+                      }
+                      onBlur={formik.handleBlur}
                       placeholder="वडिलांचे / पतीचे नाव"
                       className="w-full h-9"
                     />
                     <Input
                       name="txtMarLastName"
                       value={values.txtMarLastName}
-                      onChange={handleChange}
+                      // onChange={handleChange}
+                      onChange={(e) =>
+                        handleTranslationChange(e, "txtEnglastname", "txtMarLastName")
+                      }
+                      onBlur={formik.handleBlur}
                       placeholder="आडनाव"
                       className="w-full h-9"
                     />
@@ -1105,7 +1135,8 @@ const FrmPropertyAppel = () => {
             </Card>
           </motion.div>
         </Form>
-      )}
+        );
+      }}
     </Formik>
   );
 };

@@ -30,6 +30,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import getIPAddress from "@/utils/ipHelper";
 import config from "@/utils/config";
 
+import useBilingualTranslation from "@/utils/useBilingualTranslation";
+
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 const validateEmail = (email) => {
   const value = email?.trim() || "";
@@ -1730,7 +1732,11 @@ const FrmMarketEntry = () => {
       onSubmit={submitApplication}
       enableReinitialize
     >
-      {({ values, setFieldValue, resetForm, isSubmitting }) => (
+      {(formik) => {
+        const { values, setFieldValue, resetForm, isSubmitting } = formik;
+        const { handleTranslationChange } = useBilingualTranslation(formik);
+
+        return (
         <Form className="w-full">
           <Card className="w-full rounded-lg border border-gray-300 bg-white shadow-sm">
             <CardHeader className="border-b border-gray-200 px-5 py-4">
@@ -2012,10 +2018,13 @@ const FrmMarketEntry = () => {
                           />
                           <span>:</span>
                           <Input
+                            name="shopNameEnglish"
                             value={values.shopNameEnglish}
                             onChange={(e) =>
-                              setFieldValue("shopNameEnglish", e.target.value)
+                              // setFieldValue("shopNameEnglish", e.target.value)
+                              handleTranslationChange(e, "shopNameEnglish", "shopNameMarathi")
                             }
+                            onBlur={formik.handleBlur}
                             className="h-10 w-full"
                             maxLength={100}
                           />
@@ -2029,10 +2038,13 @@ const FrmMarketEntry = () => {
                           />
                           <span>:</span>
                           <Input
+                            name="shopNameMarathi"
                             value={values.shopNameMarathi}
                             onChange={(e) =>
-                              setFieldValue("shopNameMarathi", e.target.value)
+                              // setFieldValue("shopNameMarathi", e.target.value)
+                              handleTranslationChange(e, "shopNameEnglish", "shopNameMarathi")
                             }
+                            onBlur={formik.handleBlur}
                             className="h-10 w-full"
                             maxLength={100}
                           />
@@ -3355,7 +3367,8 @@ const FrmMarketEntry = () => {
             </CardContent>
           </Card>
         </Form>
-      )}
+        );
+      }}
     </Formik>
   );
 };
