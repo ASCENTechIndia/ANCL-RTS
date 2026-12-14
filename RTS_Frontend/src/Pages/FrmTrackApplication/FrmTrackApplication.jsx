@@ -730,6 +730,10 @@ case 24: {
     22: "Change in Use",
     196: "Disconnect Temporary/Permanent Water Connection",
     354: "Complaint About Faulty Meter",
+
+    18: "Water Connection" ,
+    24: "New Plumber License",
+    25: "Plumber Renewal",
   };
 
   if (!waterServiceLabels[sid]) {
@@ -738,10 +742,12 @@ case 24: {
 
   // Water Registration PDF services
   const waterRegistrationServices = [19, 21, 22, 196, 354];
+  const waterPlumberServices = [18, 24, 25];
 
   return {
     apiUrl: waterRegistrationServices.includes(sid)
-      ? "/api/FrmWaterRegister/generateWaterRegistrationPDF"
+      ? "/api/FrmWaterRegister/generateWaterRegistrationPDF" 
+      : waterPlumberServices.includes(sid) ? "/api/FrmPlumberLicense/generate-preview-pdf"
       : "/api/FrmTownPlanningSectorMapping/generateApplicantDetailsPDF",
 
     label: waterServiceLabels[sid],

@@ -1,6 +1,9 @@
 const asyncHandler = require("../../../libs/asyncHandler");
 const { fail, ok } = require("../../../libs/response");
 const service = require("./FrmPlumberLicense.service");
+const { getCorporationDetailsService } = require("../../Dashboard/Dashboard.service");
+const path = require("path");
+const generateWaterPlumberPDFHelper = require("../../../utils/pdfHelper/generateWaterPlumberPDF");
 
 exports.getEducationDropdownController = asyncHandler(
     async (req, res) => {
@@ -242,3 +245,51 @@ exports.renewPlumberLicenseController = asyncHandler(
         return ok(res, data, data.message || "Plumber license renewed successfully");
     }
 );
+
+exports.generateWaterPlumberPreviewPDF = asyncHandler(async (req, res) => {
+  const { appNo, serviceId, ulbId } = req.body;
+
+  if (!appNo || !serviceId || !ulbId) {
+    return fail(res, "appNo, serviceId, and ulbId are required.");
+  }
+
+  const result = await service.getUnifiedPdfDataService({ appNo, serviceId, ulbId });
+  if (!result.success || !result.data) {
+    return fail(res, result.message || "Data not found");
+  }
+
+  let corporationName = "";
+  let ulbLogo = "";
+
+  try {
+    const corpRes = await getCorporationDetailsService({ corporationId: ulbId });
+    const corpData = corpRes?.data || {};
+    corporationName = corpData?.corporation?.VAR_CORPORATION_NAME || "";
+    if (corpData?.logo) {
+      ulbLogo = `data:image/png;base64,${corpData.logo}`;
+    }
+  } catch (e) {
+    console.warn("Corporation details fallback:", e.message);
+  }
+
+  const pdfResult = await generateWaterPlumberPDFHelper({
+    data: result.data,
+    serviceId: Number(serviceId),
+    appNo,
+    ulbId: Number(ulbId),
+    corporationName: corporationName || "नगर परिषद",
+    ulbLogo: ulbLogo || path.join(process.cwd(), "public", "tmclogo.jpg"),
+  });
+
+  const baseUrl = (process.env.BASE_URL || "http://localhost:5001").replace(/\/$/, "");
+  const responseData = {
+    success: true,
+    message: "PDF generated successfully",
+    fileName: pdfResult.fileName,
+    pdfUrl: `${baseUrl}/pdf/${pdfResult.fileName}`,
+    serviceId: pdfResult.serviceId,
+    appNo: pdfResult.appNo,
+  };
+
+  return ok(res, responseData, responseData.message);
+});
