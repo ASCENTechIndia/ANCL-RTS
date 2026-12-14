@@ -78,7 +78,8 @@ async function getUserMobileNumberService(userUniqueId, ulbID) {
   return {
     success: true,
     rowCount: result.rows.length,
-    mobileNumber: result.rows.length > 0 ? result.rows[0].NUM_USER_MOBILENO : null,
+    mobileNumber:
+      result.rows.length > 0 ? result.rows[0].NUM_USER_MOBILENO : null,
     rows: result.rows,
   };
 }
@@ -243,9 +244,17 @@ async function insertNewTaxApplicationService(payload) {
   // Application Source
   let appSource = "WEB";
 
-  if (mahaULBID !== null && mahaULBID !== undefined && String(mahaULBID).trim() !== "") {
+  if (
+    mahaULBID !== null &&
+    mahaULBID !== undefined &&
+    String(mahaULBID).trim() !== ""
+  ) {
     appSource = "MAHA";
-  } else if (chatbot !== null && chatbot !== undefined && String(chatbot).trim() !== "") {
+  } else if (
+    chatbot !== null &&
+    chatbot !== undefined &&
+    String(chatbot).trim() !== ""
+  ) {
     appSource = "CBOT";
   }
 
@@ -254,14 +263,23 @@ async function insertNewTaxApplicationService(payload) {
     .map((id) => id.trim())
     .filter(Boolean);
 
-  const isPropertySearchULB = propertySearchULBIds.includes(String(payload.ulbID));
+  const isPropertySearchULB = propertySearchULBIds.includes(
+    String(payload.ulbID),
+  );
 
   // Old property details
   let oldstr = "";
 
   if (isPropertySearchULB) {
     if (String(payload.propFlag) === "N") {
-      oldstr = [payload.wardId, payload.usageId, payload.constId, payload.propArea, payload.owner, payload.propAddress].join("$");
+      oldstr = [
+        payload.wardId,
+        payload.usageId,
+        payload.constId,
+        payload.propArea,
+        payload.owner,
+        payload.propAddress,
+      ].join("$");
     }
   }
 
@@ -330,15 +348,33 @@ async function insertNewTaxApplicationService(payload) {
 
 const KARJAT_ULB_IDS = ["1890", "1150"];
 
-const KARJAT_SERVICE_IDS = ["5", "44", "45", "46", "48", "49", "51", "52", "58", "61", "133"];
+const KARJAT_SERVICE_IDS = [
+  "5",
+  "44",
+  "45",
+  "46",
+  "48",
+  "49",
+  "51",
+  "52",
+  "58",
+  "61",
+  "133",
+];
 
 async function insertKarjatModuleService(payload) {
   const ulbID = String(payload.ulbID);
   const serviceId = String(payload.serviceId);
 
   // Same ULB and Service condition as .NET
-  if (!KARJAT_ULB_IDS.includes(ulbID) || !KARJAT_SERVICE_IDS.includes(serviceId)) {
-    throw new AppError("Karjat module is not applicable for this ULB or service", 400);
+  if (
+    !KARJAT_ULB_IDS.includes(ulbID) ||
+    !KARJAT_SERVICE_IDS.includes(serviceId)
+  ) {
+    throw new AppError(
+      "Karjat module is not applicable for this ULB or service",
+      400,
+    );
   }
 
   const values = [
@@ -377,7 +413,11 @@ async function insertKarjatModuleService(payload) {
   ];
 
   // Preserve the original .NET string.Join("~", object[]) behaviour.
-  const requeststr = values.map((value) => (value === null || value === undefined ? "" : String(value))).join("~");
+  const requeststr = values
+    .map((value) =>
+      value === null || value === undefined ? "" : String(value),
+    )
+    .join("~");
 
   const requestdtlsstr = "";
 
@@ -391,7 +431,10 @@ async function insertKarjatModuleService(payload) {
   const errorCode = Number(result.out_ErrorCode);
 
   if (errorCode !== 9999) {
-    throw new AppError(result.out_ErrorMsg || "Karjat module application insertion failed", 400);
+    throw new AppError(
+      result.out_ErrorMsg || "Karjat module application insertion failed",
+      400,
+    );
   }
 
   return {
@@ -418,7 +461,8 @@ async function getCorporationCodeService(payload) {
 
   return {
     success: true,
-    corporationCode: rows?.[0]?.CORPORATION_CODE || rows?.[0]?.corporation_code || "",
+    corporationCode:
+      rows?.[0]?.CORPORATION_CODE || rows?.[0]?.corporation_code || "",
   };
 }
 
@@ -445,12 +489,18 @@ async function getAMCNoDuesDetailsService(payload) {
   const corpResult = await repo.getCorporationCode(ulbID);
 
   if (corpResult?.success === false) {
-    throw new AppError(corpResult.error || "Failed to fetch corporation code", 500);
+    throw new AppError(
+      corpResult.error || "Failed to fetch corporation code",
+      500,
+    );
   }
 
-  const corpRows = Array.isArray(corpResult) ? corpResult : corpResult?.rows || corpResult?.data || [];
+  const corpRows = Array.isArray(corpResult)
+    ? corpResult
+    : corpResult?.rows || corpResult?.data || [];
 
-  const corporationCode = corpRows?.[0]?.CORPORATION_CODE || corpRows?.[0]?.corporation_code || "";
+  const corporationCode =
+    corpRows?.[0]?.CORPORATION_CODE || corpRows?.[0]?.corporation_code || "";
 
   // Step 2: Continue only for AMC
   if (corporationCode !== "AMC") {
@@ -470,7 +520,10 @@ async function getAMCNoDuesDetailsService(payload) {
   });
 
   if (updateResult?.success === false) {
-    throw new AppError(updateResult.error || "Failed to update No-Dues amount", 500);
+    throw new AppError(
+      updateResult.error || "Failed to update No-Dues amount",
+      500,
+    );
   }
 
   // Step 4: Fetch application details
@@ -481,10 +534,15 @@ async function getAMCNoDuesDetailsService(payload) {
   });
 
   if (queryResult?.success === false) {
-    throw new AppError(queryResult.error || "Failed to fetch application details", 500);
+    throw new AppError(
+      queryResult.error || "Failed to fetch application details",
+      500,
+    );
   }
 
-  const rows = Array.isArray(queryResult) ? queryResult : queryResult?.rows || queryResult?.data || [];
+  const rows = Array.isArray(queryResult)
+    ? queryResult
+    : queryResult?.rows || queryResult?.data || [];
 
   return {
     success: true,
@@ -495,16 +553,24 @@ async function getAMCNoDuesDetailsService(payload) {
 }
 
 async function searchBNDRecordsService(payload) {
-  const { serviceId, registrationNo, bndDate, fatherName, motherName } = payload;
+  const { serviceId, registrationNo, bndDate, fatherName, motherName } =
+    payload;
 
   if (!["14", "15"].includes(String(serviceId))) {
     throw new AppError("Invalid Service ID. Only 14 and 15 are allowed.", 400);
   }
 
-  const hasSearchCriteria = String(registrationNo ?? "").trim() !== "" || String(bndDate ?? "").trim() !== "" || String(fatherName ?? "").trim() !== "" || String(motherName ?? "").trim() !== "";
+  const hasSearchCriteria =
+    String(registrationNo ?? "").trim() !== "" ||
+    String(bndDate ?? "").trim() !== "" ||
+    String(fatherName ?? "").trim() !== "" ||
+    String(motherName ?? "").trim() !== "";
 
   if (!hasSearchCriteria) {
-    throw new AppError("Please Enter Reg.no OR Date OR Father Name OR Mother Name", 400);
+    throw new AppError(
+      "Please Enter Reg.no OR Date OR Father Name OR Mother Name",
+      400,
+    );
   }
 
   // Convert date to YYYY-MM-DD for Oracle TO_DATE
@@ -519,7 +585,10 @@ async function searchBNDRecordsService(payload) {
       const [day, month, year] = dateValue.split("/");
       formattedDate = `${year}-${month}-${day}`;
     } else {
-      throw new AppError("Invalid date format. Use YYYY-MM-DD or DD/MM/YYYY.", 400);
+      throw new AppError(
+        "Invalid date format. Use YYYY-MM-DD or DD/MM/YYYY.",
+        400,
+      );
     }
   }
 
@@ -535,7 +604,9 @@ async function searchBNDRecordsService(payload) {
     throw new AppError(result.error || "Failed to search BND records", 500);
   }
 
-  const rows = Array.isArray(result) ? result : result?.rows || result?.data || [];
+  const rows = Array.isArray(result)
+    ? result
+    : result?.rows || result?.data || [];
 
   return {
     success: true,
@@ -565,18 +636,23 @@ async function previewCertificateService(payload) {
     String(serviceId) === "2"
       ? await repo.getPreviewAssessmentCertData(propNo)
       : String(serviceId) === "3"
-      ? await repo.getPreviewNoDueCertData(propNo)
-      : null;
+        ? await repo.getPreviewNoDueCertData(propNo)
+        : null;
 
   if (!result) {
     throw new AppError("Preview is only supported for Service ID 2 and 3", 400);
   }
 
   if (result?.success === false) {
-    throw new AppError(result.error || "Failed to fetch certificate preview data", 500);
+    throw new AppError(
+      result.error || "Failed to fetch certificate preview data",
+      500,
+    );
   }
 
-  const rows = Array.isArray(result) ? result : result?.rows || result?.data || [];
+  const rows = Array.isArray(result)
+    ? result
+    : result?.rows || result?.data || [];
 
   if (!rows || rows.length === 0) {
     return {
@@ -593,6 +669,78 @@ async function previewCertificateService(payload) {
   };
 }
 
+async function getApplicationPreviewDataService({ appNo, ulbId, serviceId }) {
+  try {
+    if (!appNo || !String(appNo).trim()) {
+      return {
+        success: false,
+        message: "Application Number is required",
+        data: null,
+      };
+    }
+    const applicationNo = String(appNo).trim();
+    const sid = String(serviceId);
+
+    if (sid === "5") {
+      const data = await repo.getPropTransferPreviewDataRepo(
+        applicationNo,
+        Number(ulbId),
+      );
+      if (!data || !data.application) {
+        return {
+          success: false,
+          message: "No application data found",
+          data: null,
+        };
+      }
+      if (Number(data.application.NUM_APPL_SERVICEID) !== Number(serviceId)) {
+        return { success: false, message: "Service ID mismatch", data: null };
+      }
+      if (Number(data.application.NUM_APPL_ULBID) !== Number(ulbId)) {
+        return { success: false, message: "ULB ID mismatch", data: null };
+      }
+      return { success: true, message: "OK", data };
+    }
+
+    if (sid === "97") {
+      const data = await repo.getPropertyAppealPreviewDataRepo(applicationNo, Number(ulbId));
+      if (!data || !data.application) {
+        return { success: false, message: "No application data found", data: null };
+      }
+      if (Number(data.application.NUM_APPL_SERVICEID) !== Number(serviceId)) {
+        return { success: false, message: "Service ID mismatch", data: null };
+      }
+      if (Number(data.application.NUM_APPL_ULBID) !== Number(ulbId)) {
+        return { success: false, message: "ULB ID mismatch", data: null };
+      }
+      return { success: true, message: "OK", data };
+    }
+
+    const data = await repo.getApplicationPreviewDataRepo(
+      applicationNo,
+      Number(ulbId),
+      Number(serviceId),
+    );
+    if (!data || !data.application) {
+      return {
+        success: false,
+        message: "No application data found",
+        data: null,
+      };
+    }
+    if (Number(data.application.NUM_APPL_SERVICEID) !== Number(serviceId)) {
+      return { success: false, message: "Service ID mismatch", data: null };
+    }
+    if (Number(data.application.NUM_APPL_ULBID) !== Number(ulbId)) {
+      return { success: false, message: "ULB ID mismatch", data: null };
+    }
+    return { success: true, message: "OK", data };
+  } catch (error) {
+    console.error("Service Error - getApplicationPreviewDataService:", error);
+    throw error;
+  }
+}
+
 module.exports = {
   getWardListService,
   getUsageTypeListService,
@@ -606,5 +754,6 @@ module.exports = {
   getCorporationCodeService,
   getAMCNoDuesDetailsService,
   searchBNDRecordsService,
-  previewCertificateService
+  previewCertificateService,
+  getApplicationPreviewDataService,
 };

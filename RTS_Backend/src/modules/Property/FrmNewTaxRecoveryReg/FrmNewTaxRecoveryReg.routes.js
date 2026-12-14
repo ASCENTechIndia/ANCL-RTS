@@ -35,4 +35,6 @@ router.post("/search-bnd-records", auth(), controller.searchBNDRecords);
 
 router.post("/preview-certificate", auth(), controller.previewCertificate);
 
+router.post("/generate-application-preview-pdf", auth(), controller.generateApplicationPreviewPDFController);
+
 module.exports = router;

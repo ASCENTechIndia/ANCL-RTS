@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{documentTitle}}</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", Arial, sans-serif;
+      font-size: 11px; color: #222; margin: 0; padding: 0; background: #fff;
+    }
+    .page { width: 100%; }
+    .header { position: relative; margin-bottom: 10px; }
+    .logo { position: absolute; left: 12px; top: 8px; width: 52px; height: 52px; object-fit: contain; }
+    .header-text { text-align: center; font-weight: bold; font-size: 17px; padding: 0 60px; }
+    .header-subtitle { font-size: 12px; margin-top: 5px; }
+    .document-title { text-align: center; font-size: 15px; font-weight: bold; margin: 12px 0; text-decoration: underline; }
+    .section-title { background: #344b83; color: #fff; font-weight: bold; padding: 6px 8px; margin-top: 10px; font-size: 11px; }
+    .info-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 12px; }
+    .info-table td { border: 1px solid #bcbcbc; padding: 7px; vertical-align: top; overflow-wrap: anywhere; }
+    .label { width: 25%; font-weight: bold; background: #fff; color: #333; }
+    .value { width: 25%; }
+    .field-label { display: block; font-weight: bold; margin-bottom: 4px; color: #333; }
+    .field-value { display: block; min-height: 14px; white-space: pre-wrap; }
+    .application-info td { width: 50%; }
+    tr { page-break-inside: avoid; }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- HEADER -->
+    <div class="header">
+      {{#if ulbLogo}}<img src="{{ulbLogo}}" class="logo" alt="logo" />{{/if}}
+      <div class="header-text">
+        {{corporationName}}
+      </div>
+    </div>
+
+    <div class="document-title">{{documentTitle}}</div>
+
+    <!-- APPLICATION INFORMATION -->
+    <div class="section-title">Application Information / अर्जाची माहिती</div>
+    <table class="info-table application-info">
+      <tr>
+        <td>
+          <span class="field-label">Application Number / अर्ज क्रमांक</span>
+          <span class="field-value">{{appNo}}</span>
+        </td>
+        <td>
+          <span class="field-label">Application Date / अर्ज दिनांक</span>
+          <span class="field-value">{{applicationDate}}</span>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <span class="field-label">Service Name / सेवा</span>
+          <span class="field-value">{{serviceName}}</span>
+        </td>
+      </tr>
+    </table>
+
+    <!-- ================= SERVICE 2 & 3 ================= -->
+    {{#if isPropCert}}
+    <div class="section-title">Applicant Information / अर्जदाराची माहिती</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">Zone</td>
+        <td colspan="3">{{zoneName}}</td>
+      </tr>
+      <tr>
+        <td class="label">First Name</td>
+        <td>{{firstName}}</td>
+        <td class="label">Middle Name</td>
+        <td>{{middleName}}</td>
+      </tr>
+      <tr>
+        <td class="label">Last Name</td>
+        <td>{{lastName}}</td>
+        <td class="label">Mobile No</td>
+        <td>{{mobileNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">Email</td>
+        <td colspan="3">{{email}}</td>
+      </tr>
+      <tr>
+        <td class="label">Address</td>
+        <td colspan="3">{{address}}</td>
+      </tr>
+    </table>
+    {{/if}}
+
+    <!-- ================= SERVICE 5 (Property Transfer) ================= -->
+    {{#if isPropTransfer}}
+    <div class="section-title">Property Transfer Details / मालमत्ता हस्तांतरण तपशील</div>
+    <table class="info-table">
+    <tr>
+        <td class="label">Zone</td>
+        <td>{{zoneName}}</td>
+        <td class="label">Service</td>
+        <td>{{serviceName}}</td>
+    </tr>
+    <tr>
+        <td class="label">मालमत्ता क्र.</td>
+        <td colspan="3">{{propNo}}</td>
+    </tr>
+    <tr>
+        <td class="label">अर्जदाराचे नांव</td>
+        <td colspan="3">{{firstName}} {{middleName}} {{lastName}}</td>
+    </tr>
+    <tr>
+        <td class="label">जुने मालकाचे नांव</td>
+        <td colspan="3">{{existingOwner}}</td>
+    </tr>
+    <tr>
+        <td class="label">जुने भोगवटदाराचे नांव</td>
+        <td colspan="3">{{existingOccupier}}</td>
+    </tr>
+    <tr>
+        <td class="label">पत्ता</td>
+        <td colspan="3">{{propAddress}}</td>
+    </tr>
+
+    <tr>
+        <td class="label">नविन मालकाचे पहिले नांव</td>
+        <td>{{newOwnerFname}}</td>
+        <td class="label">नविन मालकाचे मधले नांव</td>
+        <td>{{newOwnerMname}}</td>
+    </tr>
+    <tr>
+        <td class="label">नविन मालकाचे आडनाव</td>
+        <td>{{newOwnerLname}}</td>
+        <td class="label">भोगवटदाराचे पहिले नांव</td>
+        <td>{{newOccupierFname}}</td>
+    </tr>
+    <tr>
+        <td class="label">भोगवटदाराचे मधले नांव</td>
+        <td>{{newOccupierMname}}</td>
+        <td class="label">भोगवटदाराचे आडनाव</td>
+        <td>{{newOccupierLname}}</td>
+    </tr>
+
+    <tr>
+        <td class="label">वापराचे प्रकार</td>
+        <td>{{usageType}}</td>
+        <td class="label">उप सेवा</td>
+        <td>{{subServiceId}}</td>
+    </tr>
+    <tr>
+        <td class="label">करयोग्य मूल्य</td>
+        <td>{{rateableValue}}</td>
+        <td class="label">एकूण कर</td>
+        <td>{{totalTax}}</td>
+    </tr>
+    </table>
+    {{/if}}
+
+    <!-- ================= SERVICE 97 (Property Appeal) ================= -->
+    {{#if isPropertyAppeal}}
+    <div class="section-title">Applicant Information / अर्जदाराची माहिती</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">Zone Id</td>
+        <td colspan="3">{{zoneName}}</td>
+      </tr>
+      <tr>
+        <td class="label">अर्जदाराचे नाव</td>
+        <td colspan="3">{{firstName}} {{middleName}} {{lastName}}</td>
+      </tr>
+      <tr>
+        <td class="label">भ्रमणध्वनी क्रमांक</td>
+        <td>{{mobileNo}}</td>
+        <td class="label">ईमेल</td>
+        <td>{{email}}</td>
+      </tr>
+      <tr>
+        <td class="label">आधार क्रमांक</td>
+        <td>{{aadhaarNo}}</td>
+        <td class="label">घरचा टेलीफोन क्रमांक</td>
+        <td>{{appealTelephNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">आक्षेपाचा कशावर</td>
+        <td colspan="3">{{appealObjectionOn}}</td>
+      </tr>
+      <tr>
+        <td class="label">मालमत्ता क्रमांक</td>
+        <td>{{propertyNo}}</td>
+        <td class="label">बिल / कर नोटीस क्र.</td>
+        <td>{{appealBillTaxNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">मालमत्तेचा पत्ता</td>
+        <td colspan="3">{{appealPropAddress}}</td>
+      </tr>
+      <tr>
+        <td class="label">Owner Name (English)</td>
+        <td colspan="3">{{appealOwnerEnglish}}</td>
+      </tr>
+      <tr>
+        <td class="label">मालकाचे नाव (मराठी)</td>
+        <td colspan="3">{{appealOwnerMarathi}}</td>
+      </tr>
+      <tr>
+        <td class="label">आक्षेपाचे वर्णन</td>
+        <td colspan="3">{{appealObjectionDesc}}</td>
+      </tr>
+    </table>
+    {{/if}}
+
+    <!-- ================= OTHER PROPERTY SERVICES ================= -->
+    {{#if isOther}}
+    <div class="section-title">Applicant Information / अर्जदाराची माहिती</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">Zone</td>
+        <td colspan="3">{{zoneName}}</td>
+      </tr>
+      <tr>
+        <td class="label">First Name</td>
+        <td>{{firstName}}</td>
+        <td class="label">Middle Name</td>
+        <td>{{middleName}}</td>
+      </tr>
+      <tr>
+        <td class="label">Last Name</td>
+        <td>{{lastName}}</td>
+        <td class="label">Mobile No</td>
+        <td>{{mobileNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">प्रथम नाव(मराठी)</td>
+        <td>{{firstNameM}}</td>
+        <td class="label">मधले नाव(मराठी)</td>
+        <td>{{middleNameM}}</td>
+      </tr>
+      <tr>
+        <td class="label">आडनाव(मराठी)</td>
+        <td>{{lastNameM}}</td>
+        <td class="label">Aadhar Card No</td>
+        <td>{{aadhaarNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">Email</td>
+        <td colspan="3">{{email}}</td>
+      </tr>
+      <tr>
+        <td class="label">Address</td>
+        <td>{{address}}</td>
+        <td class="label">पत्ता(मराठी)</td>
+        <td>{{addressM}}</td>
+      </tr>
+      <tr>
+        <td class="label">Purpose</td>
+        <td>{{purpose}}</td>
+        <td class="label">उद्देश(मराठी)</td>
+        <td>{{purposeM}}</td>
+      </tr>
+    </table>
+    {{/if}}
+
+  </div>
+</body>
+</html>

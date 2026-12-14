@@ -4,6 +4,7 @@ const { PreviewAssessmentCertificateHelper, PreviewNoDueCertificateHelper } = re
 const service = require("./FrmNewTaxRecoveryReg.service");
 const { getCorporationDetailsService } = require("../../Dashboard/Dashboard.service");
 const path = require("path");
+const FrmNewTaxRecoveryRegApplicationPDFHelper = require("../../../utils/pdfHelper/generateNewTaxRecoveryRegApplicationPDF");
 
 exports.getWardList = asyncHandler(async (req, res) => {
   const ulbID = req.body.ulbID || req.user?.ulbID;
@@ -455,4 +456,64 @@ exports.previewCertificate = asyncHandler(async (req, res) => {
     serviceId: filters.serviceId,
     propNo: filters.propNo,
   });
+});
+
+
+exports.generateApplicationPreviewPDFController = asyncHandler(async (req, res) => {
+  console.log("Generate Application Preview PDF Request:", req.body);
+
+  const { appNo, serviceId, ulbId } = req.body;
+
+  if (!appNo || !serviceId || !ulbId) {
+    return fail(res, "Application Number, Service ID and ULB ID are required");
+  }
+
+  const result = await service.getApplicationPreviewDataService({
+    appNo: String(appNo).trim(),
+    ulbId: Number(ulbId),
+    serviceId: Number(serviceId),
+  });
+
+  if (!result.success || !result.data) {
+    return fail(res, result.message);
+  }
+
+  let corporationName = "";
+  let ulbLogo = "";
+
+  try {
+    const corporationResponse = await getCorporationDetailsService({
+      corporationId: ulbId,
+    });
+    const corporationData = corporationResponse?.data || {};
+    const corporation = corporationData?.corporation || {};
+    corporationName = corporation?.VAR_CORPORATION_NAME || "";
+
+    if (corporationData?.logo) {
+      ulbLogo = `data:image/png;base64,${corporationData.logo}`;
+    }
+  } catch (e) {
+    console.warn("Corporation details lookup fallback:", e.message);
+  }
+
+  const pdfResult = await FrmNewTaxRecoveryRegApplicationPDFHelper({
+    data: result.data,
+    serviceId: Number(serviceId),
+    appNo: String(appNo),
+    ulbId: Number(ulbId),
+    corporationName: corporationName || "कर्जत नगर परिषद",
+    ulbLogo: ulbLogo || path.join(process.cwd(), "public", "tmclogo.jpg"),
+  });
+
+  const baseUrl = (process.env.BASE_URL || "http://localhost:5001").replace(/\/$/, "");
+  const responseData = {
+    success: true,
+    message: "Application Preview PDF generated successfully",
+    fileName: pdfResult.fileName,
+    pdfUrl: `${baseUrl}/pdf/${pdfResult.fileName}`,
+    serviceId: pdfResult.serviceId,
+    appNo: pdfResult.appNo,
+  };
+
+  return ok(res, responseData, responseData.message);
 });

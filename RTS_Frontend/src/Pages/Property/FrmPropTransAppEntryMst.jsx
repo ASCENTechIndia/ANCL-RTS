@@ -721,7 +721,7 @@ const FrmPropTransAppEntryMst = () => {
                         onValueChange={(v) =>
                           handleServiceChange(v, setFieldValue)
                         }
-                        disabled={true}
+                        // disabled={true}
                       >
                         <SelectTrigger className="w-full! overflow-hidden h-9">
                           <SelectValue placeholder="-- Select --" />
@@ -745,7 +745,7 @@ const FrmPropTransAppEntryMst = () => {
                       </div>
                       <Input
                         value={values.propNo}
-                        readOnly
+                        disabled={true}
                         className="h-9 bg-gray-100"
                       />
                     </div>
@@ -769,7 +769,7 @@ const FrmPropTransAppEntryMst = () => {
                       </div>
                       <Input
                         value={values.existingOwner}
-                        readOnly
+                        disabled={true}
                         className="h-9 bg-gray-100"
                       />
                     </div>
@@ -781,7 +781,7 @@ const FrmPropTransAppEntryMst = () => {
                       </div>
                       <Input
                         value={values.existingOccpName}
-                        readOnly
+                        disabled={true}
                         className="h-9 bg-gray-100"
                       />
                     </div>
@@ -792,7 +792,7 @@ const FrmPropTransAppEntryMst = () => {
                       </div>
                       <Input
                         value={values.address}
-                        readOnly
+                        disabled={true}
                         className="h-9 bg-gray-100"
                       />
                     </div>
@@ -875,7 +875,7 @@ const FrmPropTransAppEntryMst = () => {
                       </div>
                       <Input
                         value={values.usageType}
-                        readOnly
+                        disabled={true}
                         className="h-9 bg-gray-100"
                       />
                     </div>
@@ -913,7 +913,7 @@ const FrmPropTransAppEntryMst = () => {
                       <Input
                         name="rateableVal"
                         value={values.rateableVal}
-                        readOnly
+                        disabled={true}
                         className="h-9 bg-gray-100"
                       />
                     </div>
@@ -925,7 +925,7 @@ const FrmPropTransAppEntryMst = () => {
                       <Input
                         name="totalTax"
                         value={values.totalTax}
-                        readOnly
+                        disabled={true}
                         className="h-9 bg-gray-100"
                       />
                     </div>
