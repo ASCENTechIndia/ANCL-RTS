@@ -731,6 +731,296 @@ async function getPreviewNoDueCertData(propNo) {
   return await executeQueryTMC(query, { propNo: String(propNo).trim() });
 }
 
+async function getApplicationPreviewDataRepo(appNo, ulbId, serviceId) {
+  try {
+    const baseSql = `
+      SELECT
+        A.NUM_APPL_ID,
+        A.NUM_APPL_CORPID,
+        A.NUM_APPL_ULBID,
+        A.NUM_APPL_SERVICEID,
+        COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) AS APPLICATION_NO,
+        A.VAR_APPL_FIRSTNAME,
+        A.VAR_APPL_MFIRSTNAME,
+        A.VAR_APPL_MIDDLENAME,
+        A.VAR_APPL_MMIDDLENAME,
+        A.VAR_APPL_LASTNAME,
+        A.VAR_APPL_MLASTNAME,
+        A.VAR_APPL_MOBNO,
+        A.VAR_APPL_AADHARNO,
+        A.VAR_APPL_EMAIL,
+        A.VAR_APPL_ADDRESS,
+        A.VAR_APPL_MADDRESS,
+        A.VAR_APPL_PURPOSE,
+        A.VAR_APPL_MPURPOSE,
+        A.DAT_APPLICATION_INSDATE,
+        A.NUM_APPLICATION_ZONEID,
+        A.NUM_APPLICATION_WARDNO,
+        A.VAR_APPLICATION_PROPERTYNO,
+        A.NUM_APPLICATION_PROPERTYUSAGE,
+        A.VAR_APPLICATION_SELLERNAME,
+        A.VAR_APPLICATION_TRANSFERTOWHOM,
+        A.DAT_APPLICATION_AGREEMENTDATE,
+
+        S.VAR_SERVICE_ENG_NAME,
+        S.VAR_SERVICE_DISPLAYNAME,
+
+        AD.VAR_APPLICATION_STATUS,
+        AD.VAR_APPLIACTION_RECIEPTNO,
+        AD.DAT_APPLICATION_RECIEPTDATE,
+        AD.VAR_APPLICATION_REMARK,
+        W.VAR_WARD_NAME AS ZONE_NAME
+      FROM AORTS_APPLICANT_INFODET A
+      INNER JOIN AORTS_SERVICE_DEF S
+        ON S.NUM_SERVICE_SERVICEID = A.NUM_APPL_SERVICEID
+      LEFT JOIN AORTS_APPLICATION_DET AD
+        ON AD.VAR_APPLICATION_APPNO =
+           COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+       AND AD.NUM_APPLICATION_SERVICEID = A.NUM_APPL_SERVICEID
+       AND AD.NUM_APPLICATION_ULBID = A.NUM_APPL_ULBID
+      LEFT JOIN PROP.AOMS_WARD_MAS W
+        ON W.NUM_WARD_ID = A.NUM_APPLICATION_ZONEID
+      WHERE COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) = :appNo
+    `;
+
+    const base = await executeQueryTMC(baseSql, { appNo });
+    if (!base.success) throw base.error;
+
+    console.log("baseSql: ", baseSql);
+
+    const application = base.rows?.[0] || null;
+    if (!application) return null;
+
+    return { application };
+  } catch (error) {
+    console.error("getApplicationPreviewDataRepo error:", error);
+    throw error;
+  }
+}
+
+async function getPropTransferPreviewDataRepo(appNo, ulbId) {
+  try {
+    const baseSql = `
+      SELECT
+        A.NUM_APPL_ID,
+        A.NUM_APPL_CORPID,
+        A.NUM_APPL_ULBID,
+        A.NUM_APPL_SERVICEID,
+        COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) AS APPLICATION_NO,
+        A.VAR_APPL_FIRSTNAME,
+        A.VAR_APPL_MFIRSTNAME,
+        A.VAR_APPL_MIDDLENAME,
+        A.VAR_APPL_MMIDDLENAME,
+        A.VAR_APPL_LASTNAME,
+        A.VAR_APPL_MLASTNAME,
+        A.VAR_APPL_MOBNO,
+        A.VAR_APPL_AADHARNO,
+        A.VAR_APPL_EMAIL,
+        A.VAR_APPL_ADDRESS,
+        A.VAR_APPL_MADDRESS,
+        A.VAR_APPL_PURPOSE,
+        A.VAR_APPL_MPURPOSE,
+        A.DAT_APPLICATION_INSDATE,
+        A.NUM_APPLICATION_ZONEID,
+        A.NUM_APPLICATION_WARDNO,
+        A.VAR_APPLICATION_PROPERTYNO,
+        S.VAR_SERVICE_ENG_NAME,
+        S.VAR_SERVICE_DISPLAYNAME,
+        AD.VAR_APPLICATION_STATUS,
+        AD.VAR_APPLIACTION_RECIEPTNO,
+        W.VAR_WARD_NAME AS ZONE_NAME
+      FROM AORTS_APPLICANT_INFODET A
+      INNER JOIN AORTS_SERVICE_DEF S
+        ON S.NUM_SERVICE_SERVICEID = A.NUM_APPL_SERVICEID
+      LEFT JOIN AORTS_APPLICATION_DET AD
+        ON AD.VAR_APPLICATION_APPNO =
+           COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+       AND AD.NUM_APPLICATION_SERVICEID = A.NUM_APPL_SERVICEID
+       AND AD.NUM_APPLICATION_ULBID = A.NUM_APPL_ULBID
+      LEFT JOIN PROP.AOMS_WARD_MAS W
+        ON W.NUM_WARD_ID = A.NUM_APPLICATION_ZONEID
+      WHERE COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) = :appNo
+    `;
+    const base = await executeQueryTMC(baseSql, { appNo });
+    if (!base.success) throw base.error;
+    const application = base.rows?.[0];
+    if (!application) return null;
+
+    const propNo = application.VAR_APPLICATION_PROPERTYNO;
+    if (!propNo) return { application, property: null, transfer: null };
+
+    const propertySql = `
+      SELECT var_prop_propno                                AS PROPNO,
+             num_propmas_propid                             AS PROPID,
+             var_prop_ownersfnm || ' ' || var_prop_ownersmnm || ' ' || var_prop_ownerslnm
+                                                            AS EXISTING_OWNER,
+             var_prop_ocpfnm  || ' ' || var_prop_ocpmnm  || ' ' || var_prop_ocplnm
+                                                            AS EXISTING_OCCUPIER,
+             var_prop_roadname || ' ' || var_prop_buildnm   AS ADDRESS,
+             var_usagetype_name                             AS USAGETYPE,
+             NVL(num_prop_ratable,0)                        AS RATABLE_VALUE,
+             NVL(num_prop_baltax,0) + NVL(num_bill_tottax,0) AS TOTAL_TAX,
+             wardname                                       AS WARDNAME,
+             var_consttype_name                             AS CONSTTYPE_NAME,
+             num_prop_area                                  AS PROP_AREA
+      FROM prop.aoms_prop_mas
+      INNER JOIN prop.aoms_usagetype_mas
+        ON num_prop_usagetypeid = num_usagetype_id
+      INNER JOIN prop.aoms_bill_mas
+        ON num_bill_ulbid  = num_prop_ulbid
+       AND num_bill_propid = num_propmas_propid
+      INNER JOIN prop.vw_zonemas
+        ON zoneid = num_prop_zoneid
+      INNER JOIN prop.aoms_consttype_mas
+        ON num_consttype_id = num_prop_consttypeid
+      INNER JOIN prop.aoms_block_mas
+        ON num_block_id = num_prop_blockno
+      WHERE var_prop_propno = :propNo
+        AND num_prop_ulbid  = :ulbId
+    `;
+    const prop = await executeQueryTMC(propertySql, {
+      propNo,
+      ulbId: Number(ulbId),
+    });
+    const property = prop.success && prop.rows?.[0] ? prop.rows[0] : null;
+
+    let transfer = null;
+    try {
+      const transferSql = `
+        SELECT
+          var_servappli_applino          AS APPLI_NO,
+          dat_servappli_applidt          AS APPLI_DATE,
+          num_servappli_propid           AS PROP_ID,
+          var_servappli_applicantName    AS APPLICANT_NAME,
+          num_servappli_subserviceid     AS SUBSERVICE_ID,
+          num_servappli_purchasevalue    AS PURCHASE_VALUE,
+
+          var_servappli_oldownfname      AS OLD_OWN_FNAME,
+          var_servappli_oldownmname      AS OLD_OWN_MNAME,
+          var_servappli_oldownlname      AS OLD_OWN_LNAME,
+
+          var_servappli_newownfname      AS NEW_OWN_FNAME,
+          var_servappli_newownmname      AS NEW_OWN_MNAME,
+          var_servappli_newownlname      AS NEW_OWN_LNAME,
+
+          var_servappli_oldocpfname      AS OLD_OCP_FNAME,
+          var_servappli_oldocpmname      AS OLD_OCP_MNAME,
+          var_servappli_oldocplname      AS OLD_OCP_LNAME,
+
+          var_servappli_newocpfname      AS NEW_OCP_FNAME,
+          var_servappli_newocpmname      AS NEW_OCP_MNAME,
+          var_servappli_newocplname      AS NEW_OCP_LNAME
+        FROM prop.aoms_ServAppli_mas
+        WHERE var_servappli_applino = :appNo
+      `;
+      const t = await executeQueryTMC(transferSql, { appNo });
+      if (t.success && t.rows?.[0]) transfer = t.rows[0];
+    } catch (e) {
+      console.warn("transfer-detail fetch skipped:", e.message);
+    }
+    console.log("transferSql: ",{ application, property, transfer })
+    return { application, property, transfer };
+  } catch (error) {
+    console.error("getPropTransferPreviewDataRepo error:", error);
+    throw error;
+  }
+}
+
+async function getPropertyAppealPreviewDataRepo(appNo, ulbId) {
+  try {
+    const baseSql = `
+      SELECT
+        A.NUM_APPL_ID,
+        A.NUM_APPL_CORPID,
+        A.NUM_APPL_ULBID,
+        A.NUM_APPL_SERVICEID,
+        COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) AS APPLICATION_NO,
+        A.VAR_APPL_FIRSTNAME,
+        A.VAR_APPL_MFIRSTNAME,
+        A.VAR_APPL_MIDDLENAME,
+        A.VAR_APPL_MMIDDLENAME,
+        A.VAR_APPL_LASTNAME,
+        A.VAR_APPL_MLASTNAME,
+        A.VAR_APPL_MOBNO,
+        A.VAR_APPL_AADHARNO,
+        A.VAR_APPL_EMAIL,
+        A.VAR_APPL_ADDRESS,
+        A.VAR_APPL_MADDRESS,
+        A.DAT_APPLICATION_INSDATE,
+        A.NUM_APPLICATION_ZONEID,
+        A.VAR_APPLICATION_PROPERTYNO,
+        S.VAR_SERVICE_ENG_NAME,
+        S.VAR_SERVICE_DISPLAYNAME,
+        AD.VAR_APPLICATION_STATUS,
+        AD.VAR_APPLIACTION_RECIEPTNO,
+        W.VAR_WARD_NAME AS ZONE_NAME
+      FROM AORTS_APPLICANT_INFODET A
+      INNER JOIN AORTS_SERVICE_DEF S
+        ON S.NUM_SERVICE_SERVICEID = A.NUM_APPL_SERVICEID
+      LEFT JOIN AORTS_APPLICATION_DET AD
+        ON AD.VAR_APPLICATION_APPNO =
+           COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+       AND AD.NUM_APPLICATION_SERVICEID = A.NUM_APPL_SERVICEID
+       AND AD.NUM_APPLICATION_ULBID = A.NUM_APPL_ULBID
+      LEFT JOIN PROP.AOMS_WARD_MAS W
+        ON W.NUM_WARD_ID = A.NUM_APPLICATION_ZONEID
+      WHERE COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) = :appNo
+    `;
+    const base = await executeQueryTMC(baseSql, { appNo });
+    if (!base.success) throw base.error;
+    const application = base.rows?.[0];
+    if (!application) return null;
+
+    let appeal = null;
+    try {
+      const appealSql = `
+        SELECT
+          P.NUM_PROPAPPEL_ID                AS PROPAPPEL_ID,
+          P.VAR_PROPAPPEL_APPLIFNAME        AS APPLI_FNAME,
+          P.VAR_PROPAPPEL_APPLIMNAME        AS APPLI_MNAME,
+          P.VAR_PROPAPPELL_APPLILNAME       AS APPLI_LNAME,
+          P.VAR_PROPAPPEL_MOBILENO          AS MOBILE_NO,
+          P.VAR_PROPAPPEL_EMAIL             AS EMAIL,
+          P.VAR_PROPAPPEL_ADHARNO           AS AADHAR_NO,
+          P.VAR_PROPAPPEL_TELEPHNO          AS TELEPH_NO,
+          P.VAR_PROPAPPEL_OBJETOWHAT        AS OBJETOWHAT_ID,
+          P.NUM_PROPAPPELL_BILLTAXNO        AS BILL_TAX_NO,
+          P.VAR_PROPAPPEL_PROPADDRES        AS PROP_ADDRESS,
+          P.VAR_PROPAPPEL_OWNENGFNAME       AS OWN_ENG_FNAME,
+          P.VAR_PROPAPPEL_OWNENGMNAME       AS OWN_ENG_MNAME,
+          P.VAR_PROPAPPELL_OWNENGLNAME      AS OWN_ENG_LNAME,
+          P.VAR_PROPAPPEL_OWNMARFNAME       AS OWN_MAR_FNAME,
+          P.var_propappel_ownmarmname      AS OWN_MAR_MNAME,
+          P.VAR_PROPAPPELL_OWNMARLNAME      AS OWN_MAR_LNAME,
+          P.VAR_PROPAPPEL_OBJETIONDESC      AS OBJ_DESC,
+          P.DATE_PROPAPPEL_TAXDATE          AS TAX_DATE,
+          P.NUM_PROPAPPEL_USAGTYPE          AS USAGTYPE_ID,
+          P.NUM_PROPAPPEL_USAGSUBTYPE       AS USAGSUBTYPE_ID,
+          P.VAR_PROPAPPEL_AREACONSTRUCT     AS AREA_CONSTRUCT,
+          P.VAR_PROPAPPEL_ANNUALTAXABLE     AS ANNUAL_TAXABLE,
+          P.VAR_PROPAPPEL_TAXABLE           AS TAXABLE,
+          P.VAR_PROPAPPEL_PROPNO            AS PROP_NO,
+          P.VAR_PROPAPPEL_RTSNO             AS RTS_NO,
+          P.DAT_PROPAPPEL_INSDATE           AS INS_DATE,
+          O.VAR_OBJECTION_NAME              AS OBJETOWHAT_NAME
+        FROM AORTS_PROPERTYAPPEL_MAS P
+        LEFT JOIN AORTS_OBJECTION_MAS O
+          ON O.NUM_OBJECTION_ID = P.VAR_PROPAPPEL_OBJETOWHAT
+        WHERE P.VAR_PROPAPPEL_RTSNO = :appNo
+      `;
+      const a = await executeQueryTMC(appealSql, { appNo });
+      if (a.success && a.rows?.[0]) appeal = a.rows[0];
+    } catch (e) {
+      console.warn("property-appeal fetch skipped:", e.message);
+    }
+
+    return { application, appeal };
+  } catch (error) {
+    console.error("getPropertyAppealPreviewDataRepo error:", error);
+    throw error;
+  }
+}
+
 module.exports = {
   getNOCPurposeList,
   getWardList,
@@ -747,5 +1037,8 @@ module.exports = {
   executeProcedureTMC,
   searchBNDRecords,
   getPreviewAssessmentCertData,
-  getPreviewNoDueCertData
+  getPreviewNoDueCertData,
+  getApplicationPreviewDataRepo,
+  getPropTransferPreviewDataRepo,
+  getPropertyAppealPreviewDataRepo
 };
