@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="mr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{documentTitle}}</title>
+    <style>
+      @page { size: A4; margin: 12mm; }
+      * { box-sizing: border-box; }
+      body { font-family: "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif; font-size: 11px; color: #222; margin: 0; padding: 0; }
+      .header { position: relative; margin-bottom: 10px; text-align: center; }
+      .logo { position: absolute; left: 0; top: 0; width: 52px; height: 52px; object-fit: contain; }
+      .header-title { font-size: 17px; font-weight: bold; }
+      .document-title { text-align: center; font-size: 15px; font-weight: bold; margin: 15px 0; text-decoration: underline; }
+      .section-title { background: #344b83; color: #fff; font-weight: bold; padding: 6px 8px; margin-top: 10px; font-size: 11px; }
+      .info-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 12px; }
+      .info-table td { border: 1px solid #bcbcbc; padding: 7px; vertical-align: top; }
+      .label { width: 25%; font-weight: bold; color: #333; }
+      .field-label { display: block; font-weight: bold; margin-bottom: 4px; }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      {{#if ulbLogo}}<img src="{{ulbLogo}}" class="logo" />{{/if}}
+      <div class="header-title">{{corporationName}}</div>
+    </div>
+
+    <div class="document-title">{{documentTitle}}</div>
+
+    <!-- ================= APPLICATION INFO ================= -->
+    <div class="section-title">Application Information / अर्जाची माहिती</div>
+    <table class="info-table">
+      <tr>
+        <td><span class="field-label">App Number</span>{{appNo}}</td>
+        <td><span class="field-label">App Date</span>{{applicationDate}}</td>
+      </tr>
+      <tr>
+        <td><span class="field-label">Service Name</span>{{serviceName}}</td>
+      </tr>
+    </table>
+
+    <!-- ================= WATER (SERVICE 18) ================= -->
+    {{#if isWater}}
+    <div class="section-title">Applicant Details / अर्जदाराची माहिती</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">Zone</td>
+        <td colspan="3">{{zoneName}}</td>
+      </tr>
+      <tr>
+        <td class="label">Applicant Name</td>
+        <td>{{applicantName}}</td>
+        <td class="label">अर्जदाराचे नाव (मराठी)</td>
+        <td>{{applicantNameMr}}</td>
+      </tr>
+      <tr>
+        <td class="label">Mobile</td>
+        <td>{{mobileNo}}</td>
+        <td class="label">Email</td>
+        <td>{{email}}</td>
+      </tr>
+      <tr>
+        <td class="label">Aadhar No</td>
+        <td>{{aadhaarNo}}</td>
+        <td class="label">Property No</td>
+        <td>{{propNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">Residential No</td>
+        <td colspan="3">{{resiNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">Connection No</td>
+        <td colspan="3">{{connNo}}</td>
+      </tr>
+    </table>
+
+    <div class="section-title">Existing Details / सध्याचे तपशील</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">Current Owner</td>
+        <td>{{currOwner}}</td>
+        <td class="label">सध्याचे मालक (मराठी)</td>
+        <td>{{currOwnerMr}}</td>
+      </tr>
+      <tr>
+        <td class="label">Current Co-Owner</td>
+        <td>{{currCoOwner}}</td>
+        <td class="label">सध्याचे सह-मालक (मराठी)</td>
+        <td>{{currCoOwnerMr}}</td>
+      </tr>
+    </table>
+
+    <div class="section-title">New Details / नवीन तपशील</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">New Owner</td>
+        <td>{{newOwner}}</td>
+        <td class="label">नवीन मालक (मराठी)</td>
+        <td>{{newOwnerMr}}</td>
+      </tr>
+      <tr>
+        <td class="label">New Co-Owner</td>
+        <td>{{newCoOwner}}</td>
+        <td class="label">नवीन सह-मालक (मराठी)</td>
+        <td>{{newCoOwnerMr}}</td>
+      </tr>
+    </table>
+    {{/if}}
+
+    <!-- ================= NEW PLUMBER (SERVICE 24) ================= -->
+    {{#if isNewPlumber}}
+    <div class="section-title">Applicant Details / अर्जदाराची माहिती</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">Zone</td>
+        <td>{{zoneName}}</td>
+        <td class="label">Aadhar No.</td>
+        <td>{{aadhaarNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">Applicant Name</td>
+        <td colspan="3">{{applicantName}}</td>
+      </tr>
+      <tr>
+        <td class="label">Mobile</td>
+        <td>{{mobileNo}}</td>
+        <td class="label">Email</td>
+        <td>{{email}}</td>
+      </tr>
+      <tr>
+        <td class="label">Address</td>
+        <td colspan="3">{{address}}</td>
+      </tr>
+    </table>
+
+    <div class="section-title">Professional Details / व्यावसायिक तपशील</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">PAN No.</td>
+        <td>{{panNo}}</td>
+        <td class="label">Education</td>
+        <td>{{education}}</td>
+      </tr>
+      <tr>
+        <td class="label">Technical Qualification</td>
+        <td>{{techQuali}}</td>
+        <td class="label">Business Name</td>
+        <td>{{businessName}}</td>
+      </tr>
+    </table>
+    {{/if}}
+
+    {{#if isRenewPlumber}}
+    <div class="section-title">License Renewal Details / परवाना नूतनीकरण तपशील</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">License No.</td>
+        <td colspan="3">{{licenseNo}}</td>
+      </tr>
+      <tr>
+        <td class="label">Renewal Date</td>
+        <td>{{renewDate}}</td>
+        <td class="label">Zone</td>
+        <td>{{zoneName}}</td>
+      </tr>
+      <tr>
+        <td class="label">From Date</td>
+        <td>{{fromDate}}</td>
+        <td class="label">To Date</td>
+        <td>{{toDate}}</td>
+      </tr>
+    </table>
+
+    <div class="section-title">Applicant Details / अर्जदाराची माहिती</div>
+    <table class="info-table">
+      <tr>
+        <td class="label">Mobile</td>
+        <td>{{mobileNoRenew}}</td>
+      </tr>
+      <tr>
+        <td class="label">Applicant Name</td>
+        <td colspan="3">{{applicantNameRenew}}</td>
+      </tr>
+      <tr>
+        <td class="label">Email</td>
+        <td colspan="3">{{emailRenew}}</td>
+      </tr>
+      <tr>
+        <td class="label">Address</td>
+        <td colspan="3">{{addressRenew}}</td>
+      </tr>
+    </table>
+    {{/if}}
+
+  </body>
+</html>

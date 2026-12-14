@@ -833,8 +833,7 @@ async function getPropTransferPreviewDataRepo(appNo, ulbId) {
       INNER JOIN AORTS_SERVICE_DEF S
         ON S.NUM_SERVICE_SERVICEID = A.NUM_APPL_SERVICEID
       LEFT JOIN AORTS_APPLICATION_DET AD
-        ON AD.VAR_APPLICATION_APPNO =
-           COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
+        ON AD.VAR_APPLICATION_APPNO = COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
        AND AD.NUM_APPLICATION_SERVICEID = A.NUM_APPL_SERVICEID
        AND AD.NUM_APPLICATION_ULBID = A.NUM_APPL_ULBID
       LEFT JOIN PROP.AOMS_WARD_MAS W
@@ -846,44 +845,6 @@ async function getPropTransferPreviewDataRepo(appNo, ulbId) {
     const application = base.rows?.[0];
     if (!application) return null;
 
-    const propNo = application.VAR_APPLICATION_PROPERTYNO;
-    if (!propNo) return { application, property: null, transfer: null };
-
-    const propertySql = `
-      SELECT var_prop_propno                                AS PROPNO,
-             num_propmas_propid                             AS PROPID,
-             var_prop_ownersfnm || ' ' || var_prop_ownersmnm || ' ' || var_prop_ownerslnm
-                                                            AS EXISTING_OWNER,
-             var_prop_ocpfnm  || ' ' || var_prop_ocpmnm  || ' ' || var_prop_ocplnm
-                                                            AS EXISTING_OCCUPIER,
-             var_prop_roadname || ' ' || var_prop_buildnm   AS ADDRESS,
-             var_usagetype_name                             AS USAGETYPE,
-             NVL(num_prop_ratable,0)                        AS RATABLE_VALUE,
-             NVL(num_prop_baltax,0) + NVL(num_bill_tottax,0) AS TOTAL_TAX,
-             wardname                                       AS WARDNAME,
-             var_consttype_name                             AS CONSTTYPE_NAME,
-             num_prop_area                                  AS PROP_AREA
-      FROM prop.aoms_prop_mas
-      INNER JOIN prop.aoms_usagetype_mas
-        ON num_prop_usagetypeid = num_usagetype_id
-      INNER JOIN prop.aoms_bill_mas
-        ON num_bill_ulbid  = num_prop_ulbid
-       AND num_bill_propid = num_propmas_propid
-      INNER JOIN prop.vw_zonemas
-        ON zoneid = num_prop_zoneid
-      INNER JOIN prop.aoms_consttype_mas
-        ON num_consttype_id = num_prop_consttypeid
-      INNER JOIN prop.aoms_block_mas
-        ON num_block_id = num_prop_blockno
-      WHERE var_prop_propno = :propNo
-        AND num_prop_ulbid  = :ulbId
-    `;
-    const prop = await executeQueryTMC(propertySql, {
-      propNo,
-      ulbId: Number(ulbId),
-    });
-    const property = prop.success && prop.rows?.[0] ? prop.rows[0] : null;
-
     let transfer = null;
     try {
       const transferSql = `
@@ -894,19 +855,15 @@ async function getPropTransferPreviewDataRepo(appNo, ulbId) {
           var_servappli_applicantName    AS APPLICANT_NAME,
           num_servappli_subserviceid     AS SUBSERVICE_ID,
           num_servappli_purchasevalue    AS PURCHASE_VALUE,
-
           var_servappli_oldownfname      AS OLD_OWN_FNAME,
           var_servappli_oldownmname      AS OLD_OWN_MNAME,
           var_servappli_oldownlname      AS OLD_OWN_LNAME,
-
           var_servappli_newownfname      AS NEW_OWN_FNAME,
           var_servappli_newownmname      AS NEW_OWN_MNAME,
           var_servappli_newownlname      AS NEW_OWN_LNAME,
-
           var_servappli_oldocpfname      AS OLD_OCP_FNAME,
           var_servappli_oldocpmname      AS OLD_OCP_MNAME,
           var_servappli_oldocplname      AS OLD_OCP_LNAME,
-
           var_servappli_newocpfname      AS NEW_OCP_FNAME,
           var_servappli_newocpmname      AS NEW_OCP_MNAME,
           var_servappli_newocplname      AS NEW_OCP_LNAME
@@ -918,7 +875,71 @@ async function getPropTransferPreviewDataRepo(appNo, ulbId) {
     } catch (e) {
       console.warn("transfer-detail fetch skipped:", e.message);
     }
-    console.log("transferSql: ",{ application, property, transfer })
+
+    let propNo = application.VAR_APPLICATION_PROPERTYNO;
+    
+    if (!propNo && transfer?.PROP_ID) {
+      try {
+        const propNoSql = `
+          SELECT var_prop_propno AS PROPNO
+          FROM prop.aoms_prop_mas
+          WHERE num_propmas_propid = :propId
+            AND num_prop_ulbid = :ulbId
+        `;
+        const pn = await executeQueryTMC(propNoSql, {
+          propId: transfer.PROP_ID,
+          ulbId: Number(ulbId),
+        });
+        if (pn.success && pn.rows?.[0]) {
+          propNo = pn.rows[0].PROPNO;
+          application.VAR_APPLICATION_PROPERTYNO = propNo;
+        }
+      } catch (e) {
+        console.warn("propno lookup failed:", e.message);
+      }
+    }
+
+    let property = null;
+    if (propNo) {
+      const propertySql = `
+        SELECT var_prop_propno                                AS PROPNO,
+              num_propmas_propid                             AS PROPID,
+              var_prop_ownersfnm || ' ' || var_prop_ownersmnm || ' ' || var_prop_ownerslnm
+                                                              AS EXISTING_OWNER,
+              var_prop_ocpfnm  || ' ' || var_prop_ocpmnm  || ' ' || var_prop_ocplnm
+                                                              AS EXISTING_OCCUPIER,
+              var_prop_roadname || ' ' || var_prop_buildnm   AS ADDRESS,
+              var_usagetype_name                             AS USAGETYPE,
+              NVL(num_prop_ratable,0)                        AS RATABLE_VALUE,
+              NVL(num_prop_baltax,0) + NVL(num_bill_tottax,0) AS TOTAL_TAX,
+              wardname                                       AS WARDNAME,
+              var_consttype_name                             AS CONSTTYPE_NAME,
+              num_prop_area                                  AS PROP_AREA
+        FROM prop.aoms_prop_mas
+        INNER JOIN prop.aoms_usagetype_mas
+          ON num_prop_usagetypeid = num_usagetype_id
+        INNER JOIN prop.aoms_bill_mas
+          ON num_bill_ulbid  = num_prop_ulbid
+        AND num_bill_propid = num_propmas_propid
+        INNER JOIN prop.vw_zonemas
+          ON zoneid = num_prop_zoneid
+        INNER JOIN prop.aoms_consttype_mas
+          ON num_consttype_id = num_prop_consttypeid
+        INNER JOIN prop.aoms_block_mas
+          ON num_block_id = num_prop_blockno
+        WHERE var_prop_propno = :propNo
+          AND num_prop_ulbid  = :ulbId
+      `;
+      const prop = await executeQueryTMC(propertySql, {
+        propNo,
+        ulbId: Number(ulbId),
+      });
+      if (prop.success && prop.rows?.[0]) {
+        property = prop.rows[0];
+      }
+    }
+
+    console.log("Final Repo Output:", { application, property, transfer });
     return { application, property, transfer };
   } catch (error) {
     console.error("getPropTransferPreviewDataRepo error:", error);

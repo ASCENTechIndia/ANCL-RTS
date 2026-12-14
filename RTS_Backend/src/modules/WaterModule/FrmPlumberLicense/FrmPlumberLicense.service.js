@@ -54,8 +54,39 @@ const renewPlumberLicenseService = async (payload) => {
     };
 };
 
+async function getUnifiedPdfDataService({ appNo, serviceId, ulbId }) {
+  try {
+    const sid = String(serviceId);
+    let data = null;
+
+    if (sid === "18") {
+      data = await repo.getWaterAppliDetailsRepo(appNo);
+    } else if (sid === "24") {
+      data = await repo.getNewPlumberDetailsRepo(appNo);
+    } else if (sid === "25") {
+      data = await repo.getRenewPlumberDetailsRepo(appNo);
+    } else {
+      return { success: false, message: "Unsupported Service ID for PDF" };
+    }
+
+    if (!data) {
+      return { success: false, message: "Application data not found" };
+    }
+
+    if (Number(data.NUM_APPL_ULBID) !== Number(ulbId)) {
+       return { success: false, message: "ULB mismatch" };
+    }
+
+    return { success: true, data };
+  } catch (error) {
+    console.error("Service error in getUnifiedPdfDataService:", error);
+    throw error;
+  }
+}
+
 module.exports = {
     getEducationDropdownService,
     savePlumberLicenseService,
     renewPlumberLicenseService,
+    getUnifiedPdfDataService
 };
