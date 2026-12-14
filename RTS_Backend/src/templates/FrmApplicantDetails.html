@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{documentTitle}}</title>
+
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Noto Sans Devanagari", "Nirmala UI",
+                   "Mangal", Arial, sans-serif;
+      font-size: 11px;
+      color: #222;
+      margin: 0;
+      background: #fff;
+    }
+
+    .page {
+      width: 100%;
+    }
+    .logo {
+      position: absolute;
+      left: 12px;
+      top: 8px;
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+    }
+
+    .header-text {
+      text-align: center;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .document-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 12px 0;
+      text-decoration: underline;
+    }
+
+    .section-title {
+      background: #344b83;
+      color: #fff;
+      font-weight: bold;
+      padding: 6px 8px;
+      margin-top: 10px;
+      font-size: 11px;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 12px;
+    }
+
+    .info-table td {
+      border: 1px solid #bcbcbc;
+      padding: 7px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+
+    .label {
+      width: 25%;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .value {
+      width: 25%;
+    }
+
+    .footer {
+      margin-top: 25px;
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+    }
+
+    .signature {
+      width: 40%;
+      text-align: center;
+      padding-top: 35px;
+      border-top: 1px solid #333;
+    }
+
+    .note {
+      margin-top: 18px;
+      font-size: 9px;
+      color: #777;
+      border-top: 1px solid #aaa;
+      padding-top: 7px;
+    }
+
+    tr {
+      page-break-inside: avoid;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+
+
+  <div class="document-title">
+  {{serviceName}}
+</div>
+
+    <!-- APPLICATION INFORMATION -->
+    <div class="section-title">
+      Application Information / अर्जाची माहिती
+    </div>
+
+    <table class="info-table">
+      <tr>
+        <td class="label">Application Number / अर्ज क्रमांक</td>
+        <td>{{appNo}}</td>
+        <td class="label">Application Date / अर्ज दिनांक</td>
+        <td>{{applicationDate}}</td>
+      </tr>
+
+    </table>
+
+    <!-- APPLICANT INFORMATION -->
+    <div class="section-title">
+      Applicant Information / अर्जदाराची माहिती
+    </div>
+
+    <table class="info-table">
+      <tr>
+        <td class="label">Applicant First Name</td>
+        <td>{{firstName}}</td>
+        <td class="label">अर्जदाराचे नाव</td>
+        <td>{{marathiFirstName}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Middle Name</td>
+        <td>{{middleName}}</td>
+        <td class="label">Middle Name (Marathi)</td>
+        <td>{{marathiMiddleName}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Last Name</td>
+        <td>{{lastName}}</td>
+        <td class="label">Last Name (Marathi)</td>
+        <td>{{marathiLastName}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Mobile Number</td>
+        <td>{{mobileNo}}</td>
+        <td class="label">Email</td>
+        <td>{{email}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Aadhaar Number</td>
+        <td colspan="3">{{aadhaarNo}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Address</td>
+        <td>{{address}}</td>
+        <td class="label">पत्ता</td>
+        <td>{{marathiAddress}}</td>
+      </tr>
+
+      <tr>
+        <td class="label">Purpose</td>
+        <td>{{purpose}}</td>
+        <td class="label">उद्देश</td>
+        <td>{{marathiPurpose}}</td>
+      </tr>
+
+      {{#if purposeName}}
+<tr>
+  <td class="label">Fire NOC Purpose</td>
+  <td colspan="3">{{purposeName}}</td>
+</tr>
+{{/if}}
+    </table>
+
+
+  </div>
+</body>
+</html>

@@ -571,6 +571,28 @@ const getConnectionDetailsService = async ({userId, consumerNo, ulbId}) => {
     return result;
 };
 
+const getWaterRegistrationDetailsService = async (appNo) => {
+  console.log("Service: Fetch Water Registration Details", { appNo });
+
+  if (!appNo) {
+    throw new Error("Application number is required.");
+  }
+
+  const result = await repo.getWaterRegistrationDetailsRepo(appNo);
+
+  if (!result.success) {
+    throw new Error(
+      result.message || "Failed to fetch water registration details."
+    );
+  }
+
+  return {
+    success: true,
+    message: "Water registration details fetched successfully.",
+    data: result.data || [],
+  };
+};
+
 module.exports = {
   getWardListService,
   getWardDropdownService,
@@ -583,4 +605,5 @@ module.exports = {
   moduleInsertKarjatWaterService,
   getBlockListService,
   getConnectionDetailsService,
+  getWaterRegistrationDetailsService,
 };

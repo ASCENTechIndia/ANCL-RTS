@@ -902,6 +902,64 @@ const getConnectionDetailsRepo = async ({ userId, consumerNo, ulbId }) => {
   }
 };
 
+const getWaterRegistrationDetailsRepo = async (appNo) => {
+  try {
+    const query = `
+      SELECT
+          W.*,
+
+          -- Usage Type
+          U.VAR_USAGETYPE_NAME,
+          U.NUM_USAGETYPE_ID,
+
+          -- Disconnection Details
+          D.VAR_DISCONN_NAME,
+          D.NUM_DISCONN_ID,
+
+          -- Ward Details
+          WM.WARDNAME,
+          WM.WARDID
+
+      FROM AORTS_WTREGISTER_INFODET W
+
+      LEFT JOIN WATER.AOWT_USAGETYPE_MAS U
+          ON U.NUM_USAGETYPE_ID = W.NUM_WTREG_USAGEID
+
+      LEFT JOIN WATER.AOWT_DISCONNECTION_MAS D
+          ON D.NUM_DISCONN_ID = W.NUM_WTREG_DISCONNID
+
+      LEFT JOIN PROP.VW_WARD_MAS WM
+          ON WM.ULBID = W.NUM_WTREG_ULBID
+
+      WHERE W.VAR_WTREG_RTSNO = :appNo
+    `;
+
+    const result = await executeQueryTMC(query, { appNo });
+
+    if (!result.success) {
+      return {
+        success: false,
+        message: result.message || "Failed to fetch water registration details.",
+        data: [],
+      };
+    }
+
+    return {
+      success: true,
+      message: "Water registration details fetched successfully.",
+      data: result.rows || [],
+    };
+  } catch (error) {
+    console.error("Error in getWaterRegistrationDetailsRepo:", error);
+
+    return {
+      success: false,
+      message: error.message || "Database error.",
+      data: [],
+    };
+  }
+};
+
 module.exports = {
   getWardList,
   getWardDropdownRepo,
@@ -913,5 +971,6 @@ module.exports = {
   saveWaterRegisterRepo,
   moduleInsertKarjatWaterRepo,
   getBlockList,
-  getConnectionDetailsRepo
+  getConnectionDetailsRepo,
+  getWaterRegistrationDetailsRepo,
 };

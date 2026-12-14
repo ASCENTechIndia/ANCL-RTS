@@ -667,6 +667,93 @@ const resolvePdfPreviewRoute = (serviceId, deptId) => {
         apiUrl: "/api/FrmToursTravels/generate-noc-pdf",
         label: "NOC",
       };
+   // Town Planning Department
+    case 23:
+      return {
+        apiUrl:
+          "/api/FrmTownPlanningSectorMapping/generateApplicantDetailsPDF",
+        label:
+          sid === 7
+            ? "Zone Certificate"
+            : sid === 8
+            ? "Part Map"
+            : sid === 62
+            ? "Plinth Completion Certificate"
+            : sid === 63
+            ? "Building Permission"
+            : sid === 64
+            ? "Occupancy Certificate"
+            : "Town Planning Application",
+      };
+//Garden Department 
+case 1419:
+  return {
+    apiUrl: "/api/FrmTownPlanningSectorMapping/generateApplicantDetailsPDF",
+    label: sid === 613
+      ? "शहरात स्वच्छता ठेवणे (KJMC)"
+      : "Town Planning Application",
+  };
+case 1420:
+  return {
+    apiUrl: "/api/FrmTownPlanningSectorMapping/generateApplicantDetailsPDF",
+    label: sid === 620
+      ? "महाराष्ट्र(नागरी क्षेत्र)वृक्ष संरक्षण आणि संवर्धन अधिनियम१९७५मधील कलम८मधील तरतुदनुसार वृक्षतोड परवानगी देणे"
+      : "Garden Department/ उद्यान विभाग",
+  };
+
+  // Fire Department
+case 10:
+  return {
+    apiUrl: "/api/FrmTownPlanningSectorMapping/generateApplicantDetailsPDF",
+    label:
+      sid === 12
+        ? "Fire NOC - Provisional"
+        : sid === 13
+        ? "Fire NOC - Final"
+        : "Fire NOC",
+  };
+
+// Water Supply Department
+case 24: {
+  const waterServiceLabels = {
+    // Existing services
+    23: "Water Bill",
+    26: "Water No Dues Certificate",
+    28: "Unauthorized Water Connection",
+    29: "Complaint About Water Pressure",
+    30: "Complaint About Quality of Water",
+    66: "Jal Nirsarn",
+
+    // Water Registration services
+    19: "Change Size of Water Connection",
+    21: "Reconnect the Connection",
+    22: "Change in Use",
+    196: "Disconnect Temporary/Permanent Water Connection",
+    354: "Complaint About Faulty Meter",
+  };
+
+  if (!waterServiceLabels[sid]) {
+    return null;
+  }
+
+  // Water Registration PDF services
+  const waterRegistrationServices = [19, 21, 22, 196, 354];
+
+  return {
+    apiUrl: waterRegistrationServices.includes(sid)
+      ? "/api/FrmWaterRegister/generateWaterRegistrationPDF"
+      : "/api/FrmTownPlanningSectorMapping/generateApplicantDetailsPDF",
+
+    label: waterServiceLabels[sid],
+  };
+}
+case 7:
+      return {
+        apiUrl:
+          "/api/FrmNewTaxRecoveryReg/generate-application-preview-pdf",
+        label: resolveNewTaxDocumentLabel(sid),
+      };
+
 
     // ── Safety net: unknown dept  ──
     default:
@@ -677,12 +764,36 @@ const resolvePdfPreviewRoute = (serviceId, deptId) => {
   }
 };
 
+const resolveNewTaxDocumentLabel = (serviceId) => {
+  switch (Number(serviceId)) {
+    case 2:
+      return "Assessment Certificate";
+    case 3:
+      return "No Dues Certificate";
+    case 5:
+      return "Property Transfer";
+    case 12:
+      return "NOC";
+    case 14:
+      return "Birth Certificate";
+    case 15:
+      return "Death Certificate";
+    case 16:
+      return "Water / Sewerage Connection";
+    default:
+      return "Application";
+  }
+};
+
+
 
 const downloadNOCPreview = async (appNo, serviceId, ulbId, deptId) => {
   try {
     const numericServiceId = Number(serviceId);
     const numericDeptId = Number(deptId);
 
+
+    
     const { apiUrl: routePath, label: documentLabel } =
       resolvePdfPreviewRoute(numericServiceId, numericDeptId);
 
