@@ -734,10 +734,21 @@ case 24: {
     18: "Water Connection" ,
     24: "New Plumber License",
     25: "Plumber Renewal",
+
+    // New Water Connection
+    72: "नवीन नळ जोडणी अर्ज / New Water Connection",
+
   };
 
   if (!waterServiceLabels[sid]) {
     return null;
+  }
+
+  if (sid === 72) {
+    return {
+      apiUrl: "/api/FrmWaterAppliEntry/generate-wtapplientry-pdf",
+      label: "नवीन नळ जोडणी अर्ज / New Water Connection",
+    };
   }
 
   // Water Registration PDF services
@@ -759,7 +770,6 @@ case 7:
           "/api/FrmNewTaxRecoveryReg/generate-application-preview-pdf",
         label: resolveNewTaxDocumentLabel(sid),
       };
-
 
     // ── Safety net: unknown dept  ──
     default:

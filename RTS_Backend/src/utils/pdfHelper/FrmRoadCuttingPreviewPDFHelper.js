@@ -149,7 +149,9 @@ const FrmRoadCuttingPreviewPDFHelper = async ({
         row.NUM_APPL_ZONEID
     );
 
-    const prabhagId = safe(row.NUM_ROADC_PRABHAG);
+    // const prabhagId = safe(row.NUM_ROADC_PRABHAG);
+
+    const prabhagId = safe(row.PRABHAG_NAME || row.VAR_WARD_NAME);
 
     const wardNo = safe(row.NUM_APPLICATION_WARDNO);
 

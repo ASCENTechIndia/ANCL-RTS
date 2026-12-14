@@ -20,4 +20,10 @@ router.post("/check-payment", auth(), controller.checkPayment);
 router.post("/submit-rts-application-details", auth(), controller.submitRTSAppliDetails);
 router.post("/submit-karjat-water-application", auth(), controller.submitKarjatWaterApplication);
 
+router.post(
+    "/generate-wtapplientry-pdf",
+    controller.generateWTAppliEntryApplicationPDF
+);
+
+
 module.exports = router;

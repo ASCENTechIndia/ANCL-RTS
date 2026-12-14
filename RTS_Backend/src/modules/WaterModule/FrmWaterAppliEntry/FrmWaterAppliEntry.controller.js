@@ -1,6 +1,10 @@
 const asyncHandler = require("../../../libs/asyncHandler");
 const { ok, fail } = require("../../../libs/response");
 const service = require("./FrmWaterAppliEntry.service");
+const path = require("path");
+const { getCorporationDetailsService} = require("../../Dashboard/Dashboard.service");
+const FrmWTAppliEntryPreviewPDFHelper = require("../../../utils/pdfHelper/FrmWTAppliEntryPreviewPDFHelper");
+
 
 exports.getZones = asyncHandler(async (req, res) => {
   const { ulbId } = req.body;
@@ -249,3 +253,154 @@ exports.submitKarjatWaterApplication = asyncHandler(async (req, res) => {
 
   return ok(res, result, result.message);
 });
+
+exports.generateWTAppliEntryApplicationPDF = asyncHandler(
+    async (req, res) => {
+        const { serviceId, appNo, ulbId } = req.body;
+
+        // -------------------------------------------------
+        // 1. VALIDATE INPUT
+        // -------------------------------------------------
+        if (!serviceId) {
+            throw new AppError("serviceId is required", 400);
+        }
+
+        if (!appNo) {
+            throw new AppError("appNo is required", 400);
+        }
+
+        // Only 72 (New Water Connection) is supported
+        if (Number(serviceId) !== 72) {
+            throw new AppError(
+                `WT AppliEntry PDF is not supported for serviceId ${serviceId}`,
+                400
+            );
+        }
+
+        // -------------------------------------------------
+        // 2. FETCH APPLICATION DATA (using the big JOIN query)
+        // -------------------------------------------------
+        const applicationResult =
+            await service.getWTAppliEntryApplicationByApplNoService(
+                appNo
+            );
+
+        if (
+            !applicationResult ||
+            applicationResult.success === false
+        ) {
+            throw new AppError(
+                applicationResult?.message ||
+                    "WT AppliEntry application not found",
+                404
+            );
+        }
+
+        const rows = applicationResult.data || [];
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+            throw new AppError(
+                "No WT AppliEntry application data found",
+                404
+            );
+        }
+
+        const application = rows[0];
+
+        // -------------------------------------------------
+        // 3. VALIDATE SERVICE ID AGAINST DB ROW
+        // -------------------------------------------------
+        if (
+            application.NUM_APPL_SERVICEID &&
+            Number(application.NUM_APPL_SERVICEID) !==
+                Number(serviceId)
+        ) {
+            throw new AppError(
+                "Service ID does not match the application",
+                400
+            );
+        }
+
+        // -------------------------------------------------
+        // 4. RESOLVE ULB / CORPORATION
+        // -------------------------------------------------
+        const corporationId =
+            ulbId ||
+            application.NUM_APPL_ULBID ||
+            application.NUM_APPLICATION_ULBID ||
+            application.NUM_APPLIENTRY_ULBID;
+
+        let corporationName = "नगर परिषद";
+
+        if (corporationId) {
+            try {
+                const corporationResponse =
+                    await getCorporationDetailsService({
+                        corporationId,
+                    });
+
+                const corporation =
+                    corporationResponse?.data?.corporation || {};
+
+                corporationName =
+                    corporation.VAR_CORPORATION_NAME ||
+                    corporationName;
+            } catch (err) {
+                console.error(
+                    "WT AppliEntry: corporation lookup failed:",
+                    err
+                );
+                // Non-fatal — fall back to default name
+            }
+        }
+
+        // -------------------------------------------------
+        // 5. LOGO PATH
+        // -------------------------------------------------
+        const ulbLogoPath = path.resolve(
+            __dirname,
+            "../../../public/tmclogo.jpeg"
+        );
+
+        // -------------------------------------------------
+        // 6. GENERATE PDF
+        // -------------------------------------------------
+        const pdf = await FrmWTAppliEntryPreviewPDFHelper({
+            rows,
+            serviceId,
+            appNo,
+            ulbId: corporationId,
+            corporationName,
+            ulbLogo: ulbLogoPath,
+        });
+
+        if (!pdf || !pdf.filePath) {
+            throw new AppError(
+                "WT AppliEntry PDF generation failed",
+                500
+            );
+        }
+
+        // -------------------------------------------------
+        // 7. BUILD PDF URL
+        // -------------------------------------------------
+        const baseUrl = `${req.protocol}://${req.get("host")}`;
+
+        const pdfUrl = `${baseUrl}/pdf/${path.basename(
+            pdf.filePath
+        )}`;
+
+        // -------------------------------------------------
+        // 8. RESPONSE
+        // -------------------------------------------------
+        return ok(res, {
+            success: true,
+            message:
+                "WT AppliEntry Application PDF generated successfully",
+            fileName: pdf.fileName,
+            pdfUrl,
+            serviceId,
+            appNo,
+        });
+    }
+);

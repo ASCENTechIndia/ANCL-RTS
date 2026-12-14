@@ -363,6 +363,11 @@ async function getRoadCuttingApplicationByApplNoRepo(applNo) {
             S.VAR_SERVICE_SHRT_NAME,
             S.NUM_SERVICE_DEPTID,
 
+             -- Prabhag (प्रभाग) details
+            A.NUM_APPLICATION_ZONEID        AS PRABHAG_ID,
+            W.VAR_WARD_CODE                 AS PRABHAG_CODE,
+            W.VAR_WARD_NAME                 AS PRABHAG_NAME,
+
             -- Road Cutting specific details (from AORTS_ROADCUTTING_MAS)
             RC.NUM_ROADC_ID,
             RC.NUM_ROADC_SERVID,
@@ -452,6 +457,10 @@ async function getRoadCuttingApplicationByApplNoRepo(applNo) {
            AND RC.NUM_ROADC_SERVID   = A.NUM_APPL_SERVICEID
            AND RC.NUM_ROADC_ULBID    = A.NUM_APPL_ULBID
 
+        LEFT JOIN PROP.AOMS_WARD_MAS W
+            ON W.NUM_WARD_ID   = A.NUM_APPLICATION_ZONEID
+           AND W.NUM_WARD_ULBID = A.NUM_APPL_ULBID
+           
         LEFT JOIN ADMINS.AOMA_ONLTRACK_DET T
             ON T.VAR_ONLTRACK_APPLINO = COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP)
            AND T.NUM_ONLTRACK_ULBID   = A.NUM_APPL_ULBID
