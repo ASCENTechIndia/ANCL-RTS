@@ -114,9 +114,51 @@ const saveSectorMappingRepo = async ({ userId, sectorIds }) => {
     return { success: false, error: error.message };
   }
 };
+const getApplicantDetailsRepo = async (appNo) => {
+  try {
+    const query = `
+     SELECT
+    A.*,
+    S.VAR_SERVICE_ENG_NAME,
+    S.NUM_SERVICE_SERVICEID AS SERVICE_ID,
+    A.NUM_APPLICANT_FIRENOCPURPOSEID AS PURPOSE_ID,
+    P.VAR_NOCPURPOSE_NAME AS PURPOSE_NAME
+FROM AORTS_APPLICANT_INFODET A
+LEFT JOIN AORTS_SERVICE_DEF S
+    ON S.NUM_SERVICE_SERVICEID = A.NUM_APPL_SERVICEID
+LEFT JOIN FIRE.AOFR_NOCPURPOSE_MAS P
+    ON P.VAR_NOCPURPOSE_ID = A.NUM_APPLICANT_FIRENOCPURPOSEID
+WHERE COALESCE(A.VAR_APPL_APPNO, A.VAR_APPL_APPNOTEMP) = :appNo
+    `;
 
+    const result = await executeQueryTMC(query, { appNo });
+
+    if (!result.success) {
+      return {
+        success: false,
+        message: result.message || "Failed to fetch applicant details",
+        data: [],
+      };
+    }
+
+    return {
+      success: true,
+      message: "Applicant details fetched successfully",
+      data: result.rows || [],
+    };
+  } catch (error) {
+    console.error("Error in getApplicantDetailsRepo:", error);
+
+    return {
+      success: false,
+      message: error.message || "Database error",
+      data: [],
+    };
+  }
+};
 module.exports = {
   getUserListRepo,
   getSectorListWithMappingRepo,
   saveSectorMappingRepo,
+  getApplicantDetailsRepo,
 };

@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <title>{{documentTitle}}</title>
+
+  <style>
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+
+    body {
+      font-family: "Noto Sans Devanagari", "Nirmala UI",
+                   "Mangal", Arial, sans-serif;
+      font-size: 11px;
+      color: #222;
+      margin: 0;
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #344b83;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .header img {
+      max-height: 65px;
+      max-width: 80px;
+      margin-bottom: 5px;
+    }
+
+    .header h2 {
+      margin: 5px 0;
+      color: #344b83;
+    }
+
+    .header h3 {
+      margin: 5px 0;
+    }
+
+    .section-title {
+      background: #344b83;
+      color: white;
+      padding: 7px;
+      font-weight: bold;
+      margin-top: 15px;
+      font-size: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 5px;
+    }
+
+    td {
+      border: 1px solid #999;
+      padding: 7px;
+      vertical-align: top;
+    }
+
+    .label {
+      background: #f1f3f8;
+      font-weight: bold;
+      width: 22%;
+    }
+
+    .footer {
+      margin-top: 35px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .signature {
+      width: 40%;
+      text-align: center;
+      padding-top: 35px;
+      border-top: 1px solid #555;
+    }
+
+    .status {
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+
+    {{#if ulbLogo}}
+      <img src="{{ulbLogo}}" alt="ULB Logo">
+    {{/if}}
+
+
+
+    <h3>Water Supply Department / पाणीपुरवठा विभाग</h3>
+
+  
+
+  </div>
+
+  <div class="section-title">
+    Application Details / अर्जाची माहिती
+  </div>
+
+  <table>
+    <tr>
+      <td class="label">Application Number</td>
+      <td>{{appNo}}</td>
+       <td class="label">Ward</td>
+      <td>{{wardName}}</td>
+
+   
+    </tr>
+
+    <tr>
+      <td class="label">Application Date</td>
+      <td>{{applicationDate}}</td>
+
+    </tr>
+
+    
+  </table>
+
+  <div class="section-title">
+    Consumer Details / ग्राहकाची माहिती
+  </div>
+
+  <table>
+    <tr>
+      <td class="label">Consumer Number</td>
+      <td>{{consumerNo}}</td>
+
+      <td class="label">Consumer Name</td>
+      <td>{{consumerName}}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Consumer Address</td>
+      <td colspan="3">{{consumerAddress}}</td>
+    </tr>
+  </table>
+
+  <div class="section-title">
+    Applicant Details / अर्जदाराची माहिती
+  </div>
+
+  <table>
+    <tr>
+      <td class="label">First Name</td>
+      <td>{{firstName}}</td>
+
+      <td class="label">मराठी नाव</td>
+      <td>{{firstNameMr}}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Middle Name</td>
+      <td>{{middleName}}</td>
+
+      <td class="label">मराठी मधले नाव</td>
+      <td>{{middleNameMr}}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Last Name</td>
+      <td>{{lastName}}</td>
+
+      <td class="label">मराठी आडनाव</td>
+      <td>{{lastNameMr}}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Applicant Address</td>
+      <td>{{applicantAddress}}</td>
+
+      <td class="label">पत्ता</td>
+      <td>{{applicantAddressMr}}</td>
+    </tr>
+
+
+   
+  </table>
+
+  <div class="section-title">
+    Water Connection Details / नळजोडणीची माहिती
+  </div>
+
+  <table>
+    <tr>
+      <td class="label">Usage Type</td>
+      <td>{{usageName}}</td>
+
+      <td class="label">Usage ID</td>
+      <td>{{usageId}}</td>
+    </tr>
+
+    <tr>
+      <td class="label">Tariff Rate</td>
+      <td>{{tariffRate}}</td>
+
+      <td class="label">Connection Size ID</td>
+      <td>{{connectionSizeId}}</td>
+    </tr>
+
+ 
+  </table>
+
+
+</body>
+</html>

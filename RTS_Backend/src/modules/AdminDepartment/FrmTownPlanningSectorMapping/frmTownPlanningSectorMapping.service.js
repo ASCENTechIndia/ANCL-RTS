@@ -61,9 +61,36 @@ const saveSectorMappingService = async ({ userId, sectorIds }) => {
     insertedRows: result.insertedRows,
   };
 };
+const getApplicantDetailsService = async (appNo) => {
+  if (!appNo) {
+    throw new Error("Application number is required.");
+  }
 
+  const result = await repo.getApplicantDetailsRepo(appNo);
+
+  if (!result.success) {
+    throw new Error(
+      result.message || "Failed to fetch applicant details."
+    );
+  }
+
+  if (!result.data || result.data.length === 0) {
+    return {
+      success: true,
+      message: "No applicant details found.",
+      data: [],
+    };
+  }
+
+  return {
+    success: true,
+    message: "Applicant details fetched successfully.",
+    data: result.data,
+  };
+};
 module.exports = {
   getUserListService,
   getSectorListWithMappingService,
   saveSectorMappingService,
+  getApplicantDetailsService
 };
