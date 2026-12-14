@@ -582,6 +582,30 @@ async function submitKarjatWaterApplicationService({ userId, appliFlag, appliDat
   };
 }
 
+async function getWTAppliEntryApplicationByApplNoService(applNo) {
+    if (!applNo) {
+        throw new Error("Application Number is required");
+    }
+
+    const data = await repo.getWTAppliEntryApplicationByApplNoRepo(
+        applNo
+    );
+
+    if (!data || data.length === 0) {
+        return {
+            success: false,
+            message: "No application data found",
+            data: [],
+        };
+    }
+
+    return {
+        success: true,
+        count: data.length,
+        data,
+    };
+}
+
 module.exports = {
   getZonesService,
   getConnectionTypesService,
@@ -597,5 +621,6 @@ module.exports = {
   submitWaterApplicationService,
   checkPaymentService,
   submitRTSAppliDetailsService,
-  submitKarjatWaterApplicationService
+  submitKarjatWaterApplicationService,
+  getWTAppliEntryApplicationByApplNoService,
 };
